@@ -74,13 +74,13 @@
           ],
           "loc_code_verified": "2026-08-29 against the live feed",
           "measured": {
-            "est_enrolled": 337,
-            "derived_capacity": 453,
-            "est_utilization_pct": 74.4,
+            "est_enrolled": 327,
+            "derived_capacity": 455,
+            "est_utilization_pct": 71.9,
             "classes": 133,
-            "classes_waitlisted": 58,
+            "classes_waitlisted": 50,
             "capacity_basis": "observed_max_only",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -106,13 +106,13 @@
           ],
           "loc_code_verified": "2026-08-29 against the live feed",
           "measured": {
-            "est_enrolled": 433,
-            "derived_capacity": 541,
-            "est_utilization_pct": 80.0,
+            "est_enrolled": 436,
+            "derived_capacity": 551,
+            "est_utilization_pct": 79.1,
             "classes": 169,
-            "classes_waitlisted": 94,
+            "classes_waitlisted": 93,
             "capacity_basis": "observed_max_only",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -134,13 +134,13 @@
           ],
           "loc_code_verified": "2026-08-29 against the live feed",
           "measured": {
-            "est_enrolled": 563,
-            "derived_capacity": 684,
-            "est_utilization_pct": 82.3,
-            "classes": 206,
-            "classes_waitlisted": 128,
+            "est_enrolled": 528,
+            "derived_capacity": 656,
+            "est_utilization_pct": 80.5,
+            "classes": 197,
+            "classes_waitlisted": 117,
             "capacity_basis": "observed_max_only",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -170,13 +170,13 @@
           ],
           "loc_code_verified": "2026-08-29 against the live feed",
           "measured": {
-            "est_enrolled": 411,
-            "derived_capacity": 508,
-            "est_utilization_pct": 80.9,
-            "classes": 156,
-            "classes_waitlisted": 85,
+            "est_enrolled": 402,
+            "derived_capacity": 506,
+            "est_utilization_pct": 79.4,
+            "classes": 155,
+            "classes_waitlisted": 83,
             "capacity_basis": "observed_max_only",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -194,13 +194,13 @@
           ],
           "loc_code_verified": "2026-08-29 against the live feed",
           "measured": {
-            "est_enrolled": 390,
-            "derived_capacity": 472,
-            "est_utilization_pct": 82.6,
+            "est_enrolled": 371,
+            "derived_capacity": 462,
+            "est_utilization_pct": 80.3,
             "classes": 135,
-            "classes_waitlisted": 79,
+            "classes_waitlisted": 69,
             "capacity_basis": "observed_max_only",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -218,13 +218,13 @@
           ],
           "loc_code_verified": "2026-08-29 against the live feed",
           "measured": {
-            "est_enrolled": 579,
-            "derived_capacity": 697,
-            "est_utilization_pct": 83.1,
+            "est_enrolled": 574,
+            "derived_capacity": 703,
+            "est_utilization_pct": 81.7,
             "classes": 205,
-            "classes_waitlisted": 117,
+            "classes_waitlisted": 111,
             "capacity_basis": "observed_max_only",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -242,13 +242,13 @@
           ],
           "loc_code_verified": "2026-08-29 against the live feed",
           "measured": {
-            "est_enrolled": 371,
-            "derived_capacity": 471,
-            "est_utilization_pct": 78.8,
+            "est_enrolled": 357,
+            "derived_capacity": 477,
+            "est_utilization_pct": 74.8,
             "classes": 139,
-            "classes_waitlisted": 79,
+            "classes_waitlisted": 64,
             "capacity_basis": "observed_max_only",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         }
       ]
@@ -354,13 +354,13 @@
             }
           ],
           "measured": {
-            "est_enrolled": 116,
-            "derived_capacity": 164,
-            "est_utilization_pct": 70.7,
+            "est_enrolled": 112,
+            "derived_capacity": 161,
+            "est_utilization_pct": 69.6,
             "classes": 49,
-            "classes_waitlisted": 31,
+            "classes_waitlisted": 30,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -378,13 +378,13 @@
             }
           ],
           "measured": {
-            "est_enrolled": 148,
+            "est_enrolled": 131,
             "derived_capacity": 277,
-            "est_utilization_pct": 53.4,
+            "est_utilization_pct": 47.3,
             "classes": 71,
-            "classes_waitlisted": 24,
+            "classes_waitlisted": 17,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -402,13 +402,13 @@
             }
           ],
           "measured": {
-            "est_enrolled": 121,
+            "est_enrolled": 113,
             "derived_capacity": 330,
-            "est_utilization_pct": 36.7,
+            "est_utilization_pct": 34.2,
             "classes": 69,
             "classes_waitlisted": 4,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         }
       ]
@@ -445,13 +445,13 @@
             }
           ],
           "measured": {
-            "est_enrolled": 837,
-            "derived_capacity": 1181,
-            "est_utilization_pct": 70.9,
-            "classes": 305,
-            "classes_waitlisted": 138,
+            "est_enrolled": 829,
+            "derived_capacity": 1192,
+            "est_utilization_pct": 69.5,
+            "classes": 307,
+            "classes_waitlisted": 129,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         }
       ]
@@ -495,13 +495,13 @@
           ],
           "loc_filter": "['24MKTP']",
           "measured": {
-            "est_enrolled": 104,
+            "est_enrolled": 103,
             "derived_capacity": 130,
-            "est_utilization_pct": 80.0,
+            "est_utilization_pct": 79.2,
             "classes": 29,
             "classes_waitlisted": 22,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -547,13 +547,13 @@
             }
           ],
           "measured": {
-            "est_enrolled": 128,
-            "derived_capacity": 226,
-            "est_utilization_pct": 56.6,
+            "est_enrolled": 146,
+            "derived_capacity": 224,
+            "est_utilization_pct": 65.2,
             "classes": 57,
-            "classes_waitlisted": 16,
+            "classes_waitlisted": 24,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -582,9 +582,9 @@
             "derived_capacity": 62,
             "est_utilization_pct": 56.5,
             "classes": 17,
-            "classes_waitlisted": 3,
+            "classes_waitlisted": 2,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -605,13 +605,13 @@
             }
           ],
           "measured": {
-            "est_enrolled": 66,
-            "derived_capacity": 123,
-            "est_utilization_pct": 53.7,
-            "classes": 31,
+            "est_enrolled": 68,
+            "derived_capacity": 127,
+            "est_utilization_pct": 53.5,
+            "classes": 32,
             "classes_waitlisted": 6,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         }
       ]
@@ -656,13 +656,13 @@
             }
           ],
           "measured": {
-            "est_enrolled": 247,
+            "est_enrolled": 213,
             "derived_capacity": 421,
-            "est_utilization_pct": 58.7,
+            "est_utilization_pct": 50.6,
             "classes": 105,
-            "classes_waitlisted": 18,
+            "classes_waitlisted": 13,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         }
       ]
@@ -733,13 +733,13 @@
           ],
           "loc_filter": "['JAG']",
           "measured": {
-            "est_enrolled": 134,
-            "derived_capacity": 198,
-            "est_utilization_pct": 67.7,
-            "classes": 57,
-            "classes_waitlisted": 24,
+            "est_enrolled": 120,
+            "derived_capacity": 194,
+            "est_utilization_pct": 61.9,
+            "classes": 56,
+            "classes_waitlisted": 21,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -760,13 +760,13 @@
           ],
           "loc_filter": "['LAB']",
           "measured": {
-            "est_enrolled": 205,
+            "est_enrolled": 196,
             "derived_capacity": 352,
-            "est_utilization_pct": 58.2,
+            "est_utilization_pct": 55.7,
             "classes": 90,
             "classes_waitlisted": 16,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -783,13 +783,13 @@
           ],
           "loc_filter": "['AB', 'ABGTN']",
           "measured": {
-            "est_enrolled": 198,
-            "derived_capacity": 262,
-            "est_utilization_pct": 75.6,
-            "classes": 74,
-            "classes_waitlisted": 40,
+            "est_enrolled": 177,
+            "derived_capacity": 248,
+            "est_utilization_pct": 71.4,
+            "classes": 70,
+            "classes_waitlisted": 30,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -807,12 +807,12 @@
           "loc_filter": "['KL']",
           "measured": {
             "est_enrolled": 143,
-            "derived_capacity": 238,
-            "est_utilization_pct": 60.1,
-            "classes": 66,
-            "classes_waitlisted": 22,
+            "derived_capacity": 234,
+            "est_utilization_pct": 61.1,
+            "classes": 65,
+            "classes_waitlisted": 20,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -830,13 +830,13 @@
           ],
           "loc_filter": "['EF']",
           "measured": {
-            "est_enrolled": 199,
-            "derived_capacity": 288,
-            "est_utilization_pct": 69.1,
-            "classes": 92,
-            "classes_waitlisted": 36,
+            "est_enrolled": 202,
+            "derived_capacity": 296,
+            "est_utilization_pct": 68.2,
+            "classes": 95,
+            "classes_waitlisted": 35,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         }
       ]
@@ -869,13 +869,13 @@
           ],
           "loc_filter": "['LAF-NB']",
           "measured": {
-            "est_enrolled": 89,
-            "derived_capacity": 116,
-            "est_utilization_pct": 76.7,
-            "classes": 29,
-            "classes_waitlisted": 21,
+            "est_enrolled": 91,
+            "derived_capacity": 120,
+            "est_utilization_pct": 75.8,
+            "classes": 30,
+            "classes_waitlisted": 19,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         }
       ]
@@ -919,13 +919,13 @@
           ],
           "loc_filter": "['HTCYCOL']",
           "measured": {
-            "est_enrolled": 128,
+            "est_enrolled": 123,
             "derived_capacity": 158,
-            "est_utilization_pct": 81.0,
+            "est_utilization_pct": 77.8,
             "classes": 42,
-            "classes_waitlisted": 26,
+            "classes_waitlisted": 25,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         }
       ]
@@ -959,13 +959,13 @@
             }
           ],
           "measured": {
-            "est_enrolled": 178,
-            "derived_capacity": 350,
-            "est_utilization_pct": 50.9,
-            "classes": 78,
-            "classes_waitlisted": 16,
+            "est_enrolled": 171,
+            "derived_capacity": 324,
+            "est_utilization_pct": 52.8,
+            "classes": 72,
+            "classes_waitlisted": 14,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -982,13 +982,13 @@
             }
           ],
           "measured": {
-            "est_enrolled": 95,
+            "est_enrolled": 91,
             "derived_capacity": 191,
-            "est_utilization_pct": 49.7,
+            "est_utilization_pct": 47.6,
             "classes": 43,
-            "classes_waitlisted": 8,
+            "classes_waitlisted": 5,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -1005,13 +1005,13 @@
             }
           ],
           "measured": {
-            "est_enrolled": 123,
+            "est_enrolled": 120,
             "derived_capacity": 206,
-            "est_utilization_pct": 59.7,
+            "est_utilization_pct": 58.3,
             "classes": 47,
             "classes_waitlisted": 12,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         }
       ]
@@ -1044,13 +1044,13 @@
             }
           ],
           "measured": {
-            "est_enrolled": 184,
-            "derived_capacity": 312,
-            "est_utilization_pct": 59.0,
-            "classes": 97,
-            "classes_waitlisted": 44,
+            "est_enrolled": 173,
+            "derived_capacity": 295,
+            "est_utilization_pct": 58.6,
+            "classes": 92,
+            "classes_waitlisted": 42,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -1074,7 +1074,7 @@
             "classes": 11,
             "classes_waitlisted": 0,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -1092,13 +1092,13 @@
           ],
           "loc_filter": "['PROVHS']",
           "measured": {
-            "est_enrolled": 21,
-            "derived_capacity": 57,
-            "est_utilization_pct": 36.8,
+            "est_enrolled": 17,
+            "derived_capacity": 54,
+            "est_utilization_pct": 31.5,
             "classes": 15,
-            "classes_waitlisted": 4,
+            "classes_waitlisted": 3,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -1122,7 +1122,7 @@
             "classes": 4,
             "classes_waitlisted": 0,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         }
       ]
@@ -1178,13 +1178,13 @@
           ],
           "loc_filter": "cliffsi",
           "measured": {
-            "est_enrolled": 257,
-            "derived_capacity": 406,
-            "est_utilization_pct": 63.3,
-            "classes": 107,
-            "classes_waitlisted": 34,
+            "est_enrolled": 245,
+            "derived_capacity": 437,
+            "est_utilization_pct": 56.1,
+            "classes": 114,
+            "classes_waitlisted": 30,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         }
       ]
@@ -1266,13 +1266,13 @@
             }
           ],
           "measured": {
-            "est_enrolled": 81,
-            "derived_capacity": 173,
-            "est_utilization_pct": 46.8,
-            "classes": 43,
-            "classes_waitlisted": 5,
+            "est_enrolled": 76,
+            "derived_capacity": 168,
+            "est_utilization_pct": 45.2,
+            "classes": 42,
+            "classes_waitlisted": 3,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -1289,13 +1289,13 @@
             }
           ],
           "measured": {
-            "est_enrolled": 97,
-            "derived_capacity": 216,
-            "est_utilization_pct": 44.9,
-            "classes": 53,
-            "classes_waitlisted": 6,
+            "est_enrolled": 90,
+            "derived_capacity": 207,
+            "est_utilization_pct": 43.5,
+            "classes": 51,
+            "classes_waitlisted": 7,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         }
       ]
@@ -1329,13 +1329,13 @@
             }
           ],
           "measured": {
-            "est_enrolled": 53,
-            "derived_capacity": 140,
-            "est_utilization_pct": 37.9,
-            "classes": 32,
-            "classes_waitlisted": 1,
+            "est_enrolled": 52,
+            "derived_capacity": 154,
+            "est_utilization_pct": 33.8,
+            "classes": 35,
+            "classes_waitlisted": 0,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         }
       ]
@@ -1412,13 +1412,13 @@
           ],
           "loc_filter": "['DIVDRA']",
           "measured": {
-            "est_enrolled": 118,
-            "derived_capacity": 232,
-            "est_utilization_pct": 50.9,
-            "classes": 57,
+            "est_enrolled": 111,
+            "derived_capacity": 228,
+            "est_utilization_pct": 48.7,
+            "classes": 56,
             "classes_waitlisted": 6,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         }
       ]
@@ -1491,13 +1491,13 @@
           ],
           "loc_filter": "",
           "measured": {
-            "est_enrolled": 211,
-            "derived_capacity": 558,
-            "est_utilization_pct": 37.8,
-            "classes": 134,
-            "classes_waitlisted": 20,
+            "est_enrolled": 186,
+            "derived_capacity": 564,
+            "est_utilization_pct": 33.0,
+            "classes": 135,
+            "classes_waitlisted": 14,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -1514,13 +1514,13 @@
           ],
           "loc_filter": "24-NW",
           "measured": {
-            "est_enrolled": 45,
+            "est_enrolled": 44,
             "derived_capacity": 78,
-            "est_utilization_pct": 57.7,
+            "est_utilization_pct": 56.4,
             "classes": 19,
             "classes_waitlisted": 4,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -1537,13 +1537,13 @@
           ],
           "loc_filter": "['LAF']",
           "measured": {
-            "est_enrolled": 224,
-            "derived_capacity": 369,
-            "est_utilization_pct": 60.7,
+            "est_enrolled": 226,
+            "derived_capacity": 370,
+            "est_utilization_pct": 61.1,
             "classes": 91,
-            "classes_waitlisted": 28,
+            "classes_waitlisted": 30,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -1560,13 +1560,13 @@
           ],
           "loc_filter": "['BSSPINES']",
           "measured": {
-            "est_enrolled": 73,
-            "derived_capacity": 204,
-            "est_utilization_pct": 35.8,
+            "est_enrolled": 60,
+            "derived_capacity": 205,
+            "est_utilization_pct": 29.3,
             "classes": 50,
             "classes_waitlisted": 5,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {
@@ -1583,13 +1583,13 @@
           ],
           "loc_filter": "['LAMIAG']",
           "measured": {
-            "est_enrolled": 46,
-            "derived_capacity": 132,
-            "est_utilization_pct": 34.8,
+            "est_enrolled": 36,
+            "derived_capacity": 131,
+            "est_utilization_pct": 27.5,
             "classes": 31,
-            "classes_waitlisted": 2,
+            "classes_waitlisted": 1,
             "capacity_basis": "published_ratio+observed_max",
-            "observed_date": "2026-11-24"
+            "observed_date": "2026-12-01"
           }
         },
         {

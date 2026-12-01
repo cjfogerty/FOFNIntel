@@ -1,44 +1,44 @@
 brand,slug,location,lma_site_name,classes,waitlisted,openings,derived_capacity,est_enrolled,est_utilization_pct,capacity_basis,org,loc,observed_date
-Bear Paddle,bearpaddle_bloomingdale,"Bloomingdale, IL",Bear Paddle Swim School - Bloomingdale,133,58,116,453,337,74.4,observed_max_only,499027,BMD,2026-11-24
-Bear Paddle,bearpaddle_wheaton,"Wheaton, IL",Bear Paddle Swim School - Wheaton,169,94,108,541,433,80.0,observed_max_only,499027,WTN,2026-11-24
-Bear Paddle,bearpaddle_woodridge,"Woodridge, IL",Bear Paddle Swim School - Woodridge,206,128,121,684,563,82.3,observed_max_only,499027,WDR,2026-11-24
-Bear Paddle,bearpaddle_niles,"Niles, IL",Bear Paddle Swim School - Niles,156,85,97,508,411,80.9,observed_max_only,499027,NLS,2026-11-24
-Bear Paddle,bearpaddle_aurora,"Aurora, IL",Bear Paddle Swim School - Aurora,135,79,82,472,390,82.6,observed_max_only,499027,AUR,2026-11-24
-Bear Paddle,bearpaddle_kildeer,"Kildeer, IL",Bear Paddle Swim School - Kildeer,205,117,118,697,579,83.1,observed_max_only,499027,DPK,2026-11-24
-Bear Paddle,bearpaddle_marlton,"Marlton, NJ",Bear Paddle Swim School - Marlton,139,79,100,471,371,78.8,observed_max_only,499027,MRL,2026-11-24
-British,bss_kearny_mesa,"San Diego, CA",British Swim School - 24 HR Fitness Kearny Mesa,49,31,48,164,116,70.7,published_ratio+observed_max,548999,['24KM'],2026-11-24
-British,bss_utc,"San Diego, CA",British Swim School - 24 Hour Fitness UTC,71,24,129,277,148,53.4,published_ratio+observed_max,548999,['UTC'],2026-11-24
-British,bss_woodbury,"Irvine, CA",British Swim School - LA Fitness Woodbury Town Center,69,4,209,330,121,36.7,published_ratio+observed_max,548999,['LAFWTC'],2026-11-24
-British,bss_jamboree,"Irvine, CA",British Swim School - LA Fitness Jamboree,29,22,26,130,104,80.0,published_ratio+observed_max,548999,['24MKTP'],2026-11-24
-British,bss_westminster,"Westminster, CO",British Swim School - Denver Marriott Westminster,32,1,87,140,53,37.9,published_ratio+observed_max,529897,['MRTWST'],2026-11-24
-British,bss_ballantyne,"Charlotte, NC",British Swim School - LA Fitness Ballantyne,97,44,128,312,184,59.0,published_ratio+observed_max,543485,['LAFBAL'],2026-11-24
-British,bss_matthews,"Matthews, NC",British Swim School - Matthews,11,0,29,40,11,27.5,published_ratio+observed_max,543485,['HIEMAT'],2026-11-24
-British,bss_charlotte_tryon,"Charlotte, NC",British Swim School - Embassy Suites Charlotte S. Tryon,4,0,8,16,8,50.0,published_ratio+observed_max,543485,['EMBTRY'],2026-11-24
-British,bss_naperville_59,"Naperville, IL",British Swim School - LA Fitness Naperville Rte 59,57,16,98,226,128,56.6,published_ratio+observed_max,521398,['LA59'],2026-11-24
-British,bss_arlington_heights,"Arlington Heights, IL",British Swim School - LA Fitness Arlington Heights,31,6,57,123,66,53.7,published_ratio+observed_max,521398,['LAFAH'],2026-11-24
-British,bss_carol_stream,"Carol Stream, IL",British Swim School - Holiday Inn & Suites Carol Stream,17,3,27,62,35,56.5,published_ratio+observed_max,521398,['HICS'],2026-11-24
-British,bss_skokie,"Skokie, IL",British Swim School - Skokie,105,18,174,421,247,58.7,published_ratio+observed_max,514856,['SK'],2026-11-24
-British,bss_north_brunswick,"North Brunswick, NJ",British Swim School - LA Fitness North Brunswick,29,21,27,116,89,76.7,published_ratio+observed_max,529182,['LAF-NB'],2026-11-24
-British,bss_villa_park,"Villa Park, IL",British Swim School - Oakbrook Terrace/Villa Park,305,138,344,1181,837,70.9,published_ratio+observed_max,516158,['VILLAP'],2026-11-24
-British,bss_richboro,"Richboro, PA",British Swim School - JAG Richboro,57,24,64,198,134,67.7,published_ratio+observed_max,526635,['JAG'],2026-11-24
-British,bss_bensalem,"Bensalem, PA",British Swim School - LA Fitness Bensalem,90,16,147,352,205,58.2,published_ratio+observed_max,526635,['LAB'],2026-11-24
-British,bss_kleinlife,"Philadelphia, PA",British Swim School - KleinLife Northeast Philadelphia,66,22,95,238,143,60.1,published_ratio+observed_max,526635,['KL'],2026-11-24
-British,bss_jenkintown,"Jenkintown, PA",British Swim School - Abington Club Jenkintown,74,40,64,262,198,75.6,published_ratio+observed_max,526635,"['AB', 'ABGTN']",2026-11-24
-British,bss_voorhees,"Voorhees Township, NJ",British Swim School - Echelon Health and Fitness Voorhees,92,36,89,288,199,69.1,published_ratio+observed_max,526635,['EF'],2026-11-24
-British,bss_ocotillo,"Chandler, AZ",British Swim School - EoS Fitness Ocotillo Gilbert,53,6,119,216,97,44.9,published_ratio+observed_max,548617,['EOSOCT'],2026-11-24
-British,bss_chandler_ray,"Chandler, AZ",British Swim School - EoS Fitness Chandler Ray and Rural,43,5,92,173,81,46.8,published_ratio+observed_max,548617,['EOSRAY'],2026-11-24
-British,bss_lehi_draper,"Draper, UT",British Swim School - Lehi-Draper,57,6,114,232,118,50.9,published_ratio+observed_max,548998,['DIVDRA'],2026-11-24
-British,bss_shelby,"Shelby Township, MI",British Swim School - LA Fitness Shelby,91,28,145,369,224,60.7,published_ratio+observed_max,547058,['LAF'],2026-11-24
-British,bss_cliffside_park,"Cliffside Park, NJ",British Swim School - Cliffside Park,107,34,149,406,257,63.3,published_ratio+observed_max,530108,cliffsi,2026-11-24
-British,bss_winchester_maplewood,"Maplewood, NJ",British Swim School - Winchester Gardens Maplewood,77,24,114,311,197,63.3,published_ratio+observed_max,530108,SHMAPLE,2026-11-24
-British,bss_home2_ewr,"Newark, NJ",British Swim School - Home2 Suites Newark Route 1&9,43,3,118,177,59,33.3,published_ratio+observed_max,530108,newhot,2026-11-24
-British,bss_livrite_fishers,"Fishers, IN",British Swim School - LivRite Fitness Fishers,36,2,106,152,46,30.3,published_ratio+observed_max,534305,['LivRite'],2026-11-24
-British,bss_pembroke_pines,"Pembroke Pines, FL",British Swim School - Pembroke Pines,50,5,131,204,73,35.8,published_ratio+observed_max,515732,['BSSPINES'],2026-11-24
-British,bss_north_miami_beach,"Miami, FL",British Swim School - LA Fitness North Miami Beach,31,2,86,132,46,34.8,published_ratio+observed_max,515732,['LAMIAG'],2026-11-24
-British,bss_collegeville,"Collegeville, PA",British Swim School - Courtyard Marriott Collegeville,42,26,30,158,128,81.0,published_ratio+observed_max,545910,['HTCYCOL'],2026-11-24
-British,bss_pineville_matthews,"Charlotte, NC",British Swim School - Pineville Matthews Charlotte,15,4,36,57,21,36.8,published_ratio+observed_max,543485,['PROVHS'],2026-11-24
-British,bss_allen_fairview,"McKinney, TX",British Swim School - 24 HR Fitness Allen/Fairview,134,20,347,558,211,37.8,published_ratio+observed_max,549004,,2026-11-24
-British,bss_austin_nw,"Austin, TX",British Swim School - 24 Hour Fitness Austin NW,19,4,33,78,45,57.7,published_ratio+observed_max,529039,24-NW,2026-11-24
-British,bss_wexford,"Wexford, PA",British Swim School - Woodlands Foundation Wexford,78,16,172,350,178,50.9,published_ratio+observed_max,517761,WOOLND,2026-11-24
-British,bss_valencia,"Valencia, PA",British Swim School - St. Barnabas Crystal Conservatories Valencia,43,8,96,191,95,49.7,published_ratio+observed_max,517761,STBARN,2026-11-24
-British,bss_gibsonia,"Gibsonia, PA",British Swim School - Wildwood Hampton Township,47,12,83,206,123,59.7,published_ratio+observed_max,517761,WILDWD,2026-11-24
+Bear Paddle,bearpaddle_bloomingdale,"Bloomingdale, IL",Bear Paddle Swim School - Bloomingdale,133,50,128,455,327,71.9,observed_max_only,499027,BMD,2026-12-01
+Bear Paddle,bearpaddle_wheaton,"Wheaton, IL",Bear Paddle Swim School - Wheaton,169,93,115,551,436,79.1,observed_max_only,499027,WTN,2026-12-01
+Bear Paddle,bearpaddle_woodridge,"Woodridge, IL",Bear Paddle Swim School - Woodridge,197,117,128,656,528,80.5,observed_max_only,499027,WDR,2026-12-01
+Bear Paddle,bearpaddle_niles,"Niles, IL",Bear Paddle Swim School - Niles,155,83,104,506,402,79.4,observed_max_only,499027,NLS,2026-12-01
+Bear Paddle,bearpaddle_aurora,"Aurora, IL",Bear Paddle Swim School - Aurora,135,69,91,462,371,80.3,observed_max_only,499027,AUR,2026-12-01
+Bear Paddle,bearpaddle_kildeer,"Kildeer, IL",Bear Paddle Swim School - Kildeer,205,111,129,703,574,81.7,observed_max_only,499027,DPK,2026-12-01
+Bear Paddle,bearpaddle_marlton,"Marlton, NJ",Bear Paddle Swim School - Marlton,139,64,120,477,357,74.8,observed_max_only,499027,MRL,2026-12-01
+British,bss_kearny_mesa,"San Diego, CA",British Swim School - 24 HR Fitness Kearny Mesa,49,30,49,161,112,69.6,published_ratio+observed_max,548999,['24KM'],2026-12-01
+British,bss_utc,"San Diego, CA",British Swim School - 24 Hour Fitness UTC,71,17,146,277,131,47.3,published_ratio+observed_max,548999,['UTC'],2026-12-01
+British,bss_woodbury,"Irvine, CA",British Swim School - LA Fitness Woodbury Town Center,69,4,217,330,113,34.2,published_ratio+observed_max,548999,['LAFWTC'],2026-12-01
+British,bss_jamboree,"Irvine, CA",British Swim School - LA Fitness Jamboree,29,22,27,130,103,79.2,published_ratio+observed_max,548999,['24MKTP'],2026-12-01
+British,bss_westminster,"Westminster, CO",British Swim School - Denver Marriott Westminster,35,0,102,154,52,33.8,published_ratio+observed_max,529897,['MRTWST'],2026-12-01
+British,bss_ballantyne,"Charlotte, NC",British Swim School - LA Fitness Ballantyne,92,42,122,295,173,58.6,published_ratio+observed_max,543485,['LAFBAL'],2026-12-01
+British,bss_matthews,"Matthews, NC",British Swim School - Matthews,11,0,29,40,11,27.5,published_ratio+observed_max,543485,['HIEMAT'],2026-12-01
+British,bss_charlotte_tryon,"Charlotte, NC",British Swim School - Embassy Suites Charlotte S. Tryon,4,0,8,16,8,50.0,published_ratio+observed_max,543485,['EMBTRY'],2026-12-01
+British,bss_naperville_59,"Naperville, IL",British Swim School - LA Fitness Naperville Rte 59,57,24,78,224,146,65.2,published_ratio+observed_max,521398,['LA59'],2026-12-01
+British,bss_arlington_heights,"Arlington Heights, IL",British Swim School - LA Fitness Arlington Heights,32,6,59,127,68,53.5,published_ratio+observed_max,521398,['LAFAH'],2026-12-01
+British,bss_carol_stream,"Carol Stream, IL",British Swim School - Holiday Inn & Suites Carol Stream,17,2,27,62,35,56.5,published_ratio+observed_max,521398,['HICS'],2026-12-01
+British,bss_skokie,"Skokie, IL",British Swim School - Skokie,105,13,208,421,213,50.6,published_ratio+observed_max,514856,['SK'],2026-12-01
+British,bss_north_brunswick,"North Brunswick, NJ",British Swim School - LA Fitness North Brunswick,30,19,29,120,91,75.8,published_ratio+observed_max,529182,['LAF-NB'],2026-12-01
+British,bss_villa_park,"Villa Park, IL",British Swim School - Oakbrook Terrace/Villa Park,307,129,363,1192,829,69.5,published_ratio+observed_max,516158,['VILLAP'],2026-12-01
+British,bss_richboro,"Richboro, PA",British Swim School - JAG Richboro,56,21,74,194,120,61.9,published_ratio+observed_max,526635,['JAG'],2026-12-01
+British,bss_bensalem,"Bensalem, PA",British Swim School - LA Fitness Bensalem,90,16,156,352,196,55.7,published_ratio+observed_max,526635,['LAB'],2026-12-01
+British,bss_kleinlife,"Philadelphia, PA",British Swim School - KleinLife Northeast Philadelphia,65,20,91,234,143,61.1,published_ratio+observed_max,526635,['KL'],2026-12-01
+British,bss_jenkintown,"Jenkintown, PA",British Swim School - Abington Club Jenkintown,70,30,71,248,177,71.4,published_ratio+observed_max,526635,"['AB', 'ABGTN']",2026-12-01
+British,bss_voorhees,"Voorhees Township, NJ",British Swim School - Echelon Health and Fitness Voorhees,95,35,94,296,202,68.2,published_ratio+observed_max,526635,['EF'],2026-12-01
+British,bss_ocotillo,"Chandler, AZ",British Swim School - EoS Fitness Ocotillo Gilbert,51,7,117,207,90,43.5,published_ratio+observed_max,548617,['EOSOCT'],2026-12-01
+British,bss_chandler_ray,"Chandler, AZ",British Swim School - EoS Fitness Chandler Ray and Rural,42,3,92,168,76,45.2,published_ratio+observed_max,548617,['EOSRAY'],2026-12-01
+British,bss_lehi_draper,"Draper, UT",British Swim School - Lehi-Draper,56,6,117,228,111,48.7,published_ratio+observed_max,548998,['DIVDRA'],2026-12-01
+British,bss_shelby,"Shelby Township, MI",British Swim School - LA Fitness Shelby,91,30,144,370,226,61.1,published_ratio+observed_max,547058,['LAF'],2026-12-01
+British,bss_cliffside_park,"Cliffside Park, NJ",British Swim School - Cliffside Park,114,30,192,437,245,56.1,published_ratio+observed_max,530108,cliffsi,2026-12-01
+British,bss_winchester_maplewood,"Maplewood, NJ",British Swim School - Winchester Gardens Maplewood,77,23,122,314,192,61.1,published_ratio+observed_max,530108,SHMAPLE,2026-12-01
+British,bss_home2_ewr,"Newark, NJ",British Swim School - Home2 Suites Newark Route 1&9,43,2,119,177,58,32.8,published_ratio+observed_max,530108,newhot,2026-12-01
+British,bss_livrite_fishers,"Fishers, IN",British Swim School - LivRite Fitness Fishers,36,2,104,152,48,31.6,published_ratio+observed_max,534305,['LivRite'],2026-12-01
+British,bss_pembroke_pines,"Pembroke Pines, FL",British Swim School - Pembroke Pines,50,5,145,205,60,29.3,published_ratio+observed_max,515732,['BSSPINES'],2026-12-01
+British,bss_north_miami_beach,"Miami, FL",British Swim School - LA Fitness North Miami Beach,31,1,95,131,36,27.5,published_ratio+observed_max,515732,['LAMIAG'],2026-12-01
+British,bss_collegeville,"Collegeville, PA",British Swim School - Courtyard Marriott Collegeville,42,25,35,158,123,77.8,published_ratio+observed_max,545910,['HTCYCOL'],2026-12-01
+British,bss_pineville_matthews,"Charlotte, NC",British Swim School - Pineville Matthews Charlotte,15,3,37,54,17,31.5,published_ratio+observed_max,543485,['PROVHS'],2026-12-01
+British,bss_allen_fairview,"McKinney, TX",British Swim School - 24 HR Fitness Allen/Fairview,135,14,378,564,186,33.0,published_ratio+observed_max,549004,,2026-12-01
+British,bss_austin_nw,"Austin, TX",British Swim School - 24 Hour Fitness Austin NW,19,4,34,78,44,56.4,published_ratio+observed_max,529039,24-NW,2026-12-01
+British,bss_wexford,"Wexford, PA",British Swim School - Woodlands Foundation Wexford,72,14,153,324,171,52.8,published_ratio+observed_max,517761,WOOLND,2026-12-01
+British,bss_valencia,"Valencia, PA",British Swim School - St. Barnabas Crystal Conservatories Valencia,43,5,100,191,91,47.6,published_ratio+observed_max,517761,STBARN,2026-12-01
+British,bss_gibsonia,"Gibsonia, PA",British Swim School - Wildwood Hampton Township,47,12,86,206,120,58.3,published_ratio+observed_max,517761,WILDWD,2026-12-01
