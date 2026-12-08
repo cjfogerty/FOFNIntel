@@ -474,6 +474,37 @@
    },
    "source": "jackrabbit_public_openings",
    "capacity_basis": "published_ratio+observed_max"
+  },
+  {
+   "date": "2026-12-08",
+   "ts": "2026-12-08T02:23",
+   "label": "Dec 8",
+   "session": "Continuous enrollment",
+   "totals": {
+    "enrolled": 8,
+    "capacity": 16,
+    "utilization": 50.0
+   },
+   "slots": {
+    "Sun|4:00pm - 4:30pm|Swimboree EMBTRY 4pm Sun": [
+     3,
+     4
+    ],
+    "Sun|4:00pm - 4:30pm|Tadpole EMBTRY 4pm S": [
+     1,
+     4
+    ],
+    "Sun|6:00pm - 6:30pm|Adult EMBTRY 6pm S": [
+     2,
+     4
+    ],
+    "Sun|6:30pm - 7:00pm|Adult 1 EMBTRY 630pm Sun": [
+     2,
+     4
+    ]
+   },
+   "source": "jackrabbit_public_openings",
+   "capacity_basis": "published_ratio+observed_max"
   }
  ],
  "targets": {}
