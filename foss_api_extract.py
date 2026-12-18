@@ -24,6 +24,7 @@ import argparse
 import csv
 import io
 import os
+import re
 import sys
 from datetime import datetime
 
@@ -101,9 +102,7 @@ def api_post(path, token, body):
         headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
         timeout=30,
     )
-    if not r.ok:
-        print(f"[FOSS-API] HTTP {r.status_code} on {path}: {r.text[:2000]}", file=sys.stderr)
-        r.raise_for_status()
+    r.raise_for_status()
     return r.json()
 
 
@@ -267,6 +266,365 @@ def extract_facility(token, facility_id, season_id):
     }
 
 
+
+# ---------------------------------------------------------------------------
+# FOSS Relay (accounts.fossswimschool.com) -- the new Family Account platform.
+# On Dec 14 2026 FOSS moved the MO/IA locations (old facilityIds 18, 20, 21, 24,
+# 26, 28) to Relay. The legacy API now answers SelectClasses/v2 for them with
+# 400 {"detail":"Facility was not found."}, and Facilities/GetAll no longer lists
+# them. Relay identifies locations by UUID and serves data over GraphQL:
+#   POST https://accounts.fossswimschool.com/signin   {email, password, deviceName}
+#        -> {authenticated, accessToken, refreshToken}
+#   POST https://accounts.fossswimschool.com/graphql  Authorization: Bearer <accessToken>
+# To add a location when FOSS migrates more states, add its slug -> Relay UUID
+# here (list them with the public query
+#   { getLocations(input:{fetchAll:true}) { ... on PaginatedLocations { items { id name } } } }).
+# ---------------------------------------------------------------------------
+RELAY_BASE = "https://accounts.fossswimschool.com"
+RELAY_ACTIVE_STATUS_ID = "00000000-0000-0000-0001-000000000001"
+RELAY_FACILITIES = {
+    "ofallon": "00000000-0000-0000-0000-000000000080",
+    "ankeny": "00000000-0000-0000-0000-000000000005",
+    "ballwin": "00000000-0000-0000-0000-000000000077",
+    "st_charles": "00000000-0000-0000-0000-000000000086",
+    "rock_hill": "00000000-0000-0000-0000-000000000083",
+    "creve_coeur": "00000000-0000-0000-0000-000000000008",
+}
+RELAY_SLUGS = set(RELAY_FACILITIES)
+
+RELAY_Q_CURRENT_USER = "query GetCurrentUser { getCurrentUser { userId familyId } }"
+RELAY_Q_FAMILY = """
+query RelayFamily($familyId: UUID!) {
+  getFamilyById(id: $familyId) {
+    __typename
+    ... on FamilyDetail {
+      id
+      locationId
+      members(filter: { deletedAt: { isNull: true } }) { id }
+    }
+    ... on ValidationError { code message }
+  }
+}"""
+RELAY_Q_ACTIVE_STATUS = """
+query GetActiveStatusId {
+  getStatuses(input: { filter: { name: { eqInsensitive: "active" } } }) { id }
+}"""
+
+# Mirrors the customer class-search query GetClassSearchSessions, plus the
+# capacity / spotsTaken fields (which the Relay UI only asks for in employee
+# views). If a customer token may not read those fields, the query is retried
+# without them and capacity/enrolled are left blank rather than guessed.
+def relay_sessions_query(with_capacity):
+    cap = "\n            capacity\n            spotsTaken" if with_capacity else ""
+    return """
+query RelayClassSearchSessions($input: SessionsQueryInput, $classesFilter: SessionClassesFilter, $memberIds: [UUID!]!) {
+  getSessions(input: $input) {
+    __typename
+    ... on PaginatedSessions {
+      items {
+        id
+        internalName
+        externalName
+        startAt
+        endAt
+        sessionType { id name lessonType }
+        classes(filter: $classesFilter, classSearch: true) {
+          id
+          name
+          levelId
+          startTime
+          endTime
+          days
+          firstLessonDate
+          availableSpotCount
+          capacityStatus%s
+          level { id name abbreviation }
+          classType { id name }
+        }
+      }
+    }
+    ... on ValidationError { code message }
+  }
+}""" % cap
+
+
+class RelayError(Exception):
+    pass
+
+
+def relay_login(email, password):
+    r = requests.post(
+        f"{RELAY_BASE}/signin",
+        json={"email": email, "password": password, "deviceName": "FOFNIntel inventory collector"},
+        headers={"Content-Type": "application/json", "Accept": "application/json"},
+        timeout=30,
+    )
+    try:
+        data = r.json()
+    except ValueError:
+        data = {}
+    if not r.ok or not data.get("authenticated") or not data.get("accessToken"):
+        raise RelayError(f"Relay sign-in failed: HTTP {r.status_code} "
+                         f"errorCode={data.get('errorCode')} message={data.get('message')}")
+    return data["accessToken"]
+
+
+def relay_gql(token, query, variables=None):
+    """Returns (data, errors). Never logs the token."""
+    r = requests.post(
+        f"{RELAY_BASE}/graphql",
+        json={"query": query, "variables": variables or {}},
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json", "Accept": "application/json"},
+        timeout=60,
+    )
+    if r.status_code in (401, 403):
+        raise RelayError(f"Relay GraphQL HTTP {r.status_code}: {r.text[:300]}")
+    try:
+        payload = r.json()
+    except ValueError:
+        raise RelayError(f"Relay GraphQL HTTP {r.status_code}: non-JSON response {r.text[:300]}")
+    return payload.get("data"), payload.get("errors") or []
+
+
+def relay_err_text(errors):
+    return "; ".join(str(e.get("message")) for e in errors)[:600]
+
+
+DAY_NAMES = {d.lower(): d for d in ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")}
+ABBR_TO_LEVEL = {}
+for _lid, _nm in LEVEL_NAMES.items():
+    _m = re.search(r"\(([^)]+)\)\s*$", _nm)
+    if _m:
+        ABBR_TO_LEVEL[_m.group(1).upper()] = _nm
+        ABBR_TO_LEVEL[_m.group(1).replace("+", "").upper()] = _nm
+
+
+def relay_level_label(cls):
+    lvl = cls.get("level") or {}
+    for key in (lvl.get("abbreviation"), lvl.get("name")):
+        k = str(key or "").strip().upper()
+        if k in ABBR_TO_LEVEL:
+            return ABBR_TO_LEVEL[k]
+    for nm in LEVEL_NAMES.values():
+        if str(lvl.get("name") or "").strip().lower() == nm.split(" (")[0].lower():
+            return nm
+    return None
+
+
+def relay_time_part(v):
+    s = str(v or "")
+    if "T" in s:
+        s = s.split("T", 1)[1]
+    return s
+
+
+def relay_days(cls):
+    days = cls.get("days") or []
+    if isinstance(days, str):
+        days = [days]
+    return [DAY_NAMES.get(str(d).lower(), str(d).title()) for d in days]
+
+
+def relay_counts(cls):
+    """(spots_left, capacity, enrolled) -- None where Relay did not return the value."""
+    left = cls.get("availableSpotCount")
+    cap = cls.get("capacity")
+    taken = cls.get("spotsTaken")
+    if cap is None and taken is not None and left is not None:
+        cap = taken + left
+    if taken is None and cap is not None and left is not None:
+        taken = cap - left
+    if left is None and cap is not None and taken is not None:
+        left = cap - taken
+    return left, cap, taken
+
+
+def relay_is_preview(session, cls):
+    s = " ".join(str(x or "") for x in (session.get("internalName"), session.get("externalName"),
+                                        (session.get("sessionType") or {}).get("name"),
+                                        (cls.get("classType") or {}).get("name"), cls.get("name"))).lower()
+    return "preview" in s
+
+
+def relay_is_camp(session):
+    st = session.get("sessionType") or {}
+    s = " ".join(str(x or "") for x in (st.get("name"), session.get("internalName"), session.get("externalName"))).lower()
+    return "camp" in s
+
+
+def relay_is_private(cls):
+    s = " ".join(str(x or "") for x in ((cls.get("classType") or {}).get("name"), cls.get("name"))).lower()
+    return "private" in s
+
+
+def relay_class_level(session, cls):
+    preview = relay_is_preview(session, cls)
+    if relay_is_private(cls):
+        return "Preview Private (PRE)" if preview else "Private Lesson (PV)"
+    nm = relay_level_label(cls)
+    if nm is None:
+        lvl = cls.get("level") or {}
+        nm = f"Level {lvl.get('abbreviation') or lvl.get('name') or cls.get('levelId')}"
+    return f"Preview {nm}" if preview else nm
+
+
+def relay_row_common(cls):
+    left, cap, enrolled = relay_counts(cls)
+    start, end = relay_time_part(cls.get("startTime")), relay_time_part(cls.get("endTime"))
+    return left, cap, {
+        "Time": to12h(start) if start else "",
+        "Time Range": f"{to12h(start)} \u2013 {to12h(end)}" if start and end else "",
+        "Spots Left": left if left is not None else "",
+        "Total Capacity": cap if cap is not None else "",
+        "Enrolled": enrolled if enrolled is not None else "",
+        "Student:Teacher Ratio": f"{cap}:1" if cap is not None else "",
+    }
+
+
+class RelaySession:
+    """Lazily signs in to Relay once per run and caches family member ids."""
+
+    def __init__(self, email, password):
+        self.email, self.password = email, password
+        self.token = None
+        self.member_ids = None
+        self.with_capacity = True
+        self.capacity_note = None
+        self.login_error = None
+
+    def ensure(self):
+        if self.token:
+            return
+        if self.login_error:
+            raise RelayError(self.login_error)
+        try:
+            self._ensure()
+        except RelayError as e:
+            self.login_error = str(e)
+            raise
+
+    def _ensure(self):
+        self.token = relay_login(self.email, self.password)
+        print("[FOSS-RELAY] Signed in to Relay (accounts.fossswimschool.com)")
+        data, errors = relay_gql(self.token, RELAY_Q_CURRENT_USER)
+        user = (data or {}).get("getCurrentUser") or {}
+        family_id = user.get("familyId")
+        if not family_id:
+            raise RelayError(f"Relay getCurrentUser returned no familyId ({relay_err_text(errors) or 'no errors'})")
+        data, errors = relay_gql(self.token, RELAY_Q_FAMILY, {"familyId": family_id})
+        fam = (data or {}).get("getFamilyById") or {}
+        if fam.get("__typename") != "FamilyDetail":
+            raise RelayError(f"Relay getFamilyById: {fam.get('__typename')} {fam.get('message') or ''} {relay_err_text(errors)}")
+        self.member_ids = [m["id"] for m in fam.get("members") or [] if m.get("id")]
+        print(f"[FOSS-RELAY] Family loaded: {len(self.member_ids)} member(s)")
+        if not self.member_ids:
+            raise RelayError("Relay family has no members; class search needs at least one memberId")
+
+    def fetch_location(self, location_id):
+        self.ensure()
+        now = datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+        variables = {
+            "input": {
+                "fetchAll": True, "classSearch": True, "now": now,
+                "filter": {"activeFlag": {"eq": True}, "location": {"eq": location_id}},
+                "sort": {"field": "externalName", "direction": "ASC"},
+            },
+            # No capacityStatus filter, so full classes are included too.
+            "classesFilter": {
+                "activeFlag": {"eq": True}, "now": now,
+                "locationId": {"eq": location_id},
+                "tokenRequiredFlag": {"eq": False},
+            },
+            "memberIds": self.member_ids,
+        }
+        data, errors = relay_gql(self.token, relay_sessions_query(self.with_capacity), variables)
+        if self.with_capacity and errors:
+            msg = relay_err_text(errors)
+            print(f"[FOSS-RELAY] capacity/spotsTaken not readable with this login ({msg}); retrying without them")
+            self.with_capacity = False
+            self.capacity_note = msg
+            data, errors = relay_gql(self.token, relay_sessions_query(False), variables)
+        if errors:
+            raise RelayError(f"Relay class search errors: {relay_err_text(errors)}")
+        gs = (data or {}).get("getSessions") or {}
+        if gs.get("__typename") != "PaginatedSessions":
+            raise RelayError(f"Relay class search returned {gs.get('__typename')}: {gs.get('code')} {gs.get('message')}")
+        return gs.get("items") or []
+
+
+def relay_extract_facility(relay, slug):
+    sessions = relay.fetch_location(RELAY_FACILITIES[slug])
+    weekly_rows, camp_rows = [], []
+    preview_count = 0
+    seen = set()
+    n_classes = 0
+    have_cap = have_taken = have_left = 0
+    unmapped_levels, session_desc = set(), []
+    type_names = set()
+    multi_day = 0
+    for sess in sessions:
+        classes = sess.get("classes") or []
+        st = sess.get("sessionType") or {}
+        session_desc.append(f"{sess.get('externalName') or sess.get('internalName')} "
+                            f"[{st.get('name')}/{st.get('lessonType')}] {str(sess.get('startAt'))[:10]}..{str(sess.get('endAt'))[:10]}: {len(classes)}")
+        for cls in classes:
+            cid = cls.get("id")
+            if cid in seen:
+                continue
+            seen.add(cid)
+            n_classes += 1
+            type_names.add(f"{(cls.get('classType') or {}).get('name')}")
+            if cls.get("capacity") is not None:
+                have_cap += 1
+            if cls.get("spotsTaken") is not None:
+                have_taken += 1
+            if cls.get("availableSpotCount") is not None:
+                have_left += 1
+            if relay_level_label(cls) is None and not relay_is_private(cls):
+                lvl = cls.get("level") or {}
+                unmapped_levels.add(f"{lvl.get('name')}|{lvl.get('abbreviation')}")
+            if relay_is_preview(sess, cls):
+                preview_count += 1
+            left, cap, common = relay_row_common(cls)
+            days = relay_days(cls)
+            level = relay_class_level(sess, cls)
+            if relay_is_camp(sess):
+                start, end = sess.get("startAt"), sess.get("endAt")
+                camp_rows.append({
+                    "Camp Name": sess.get("externalName") or sess.get("internalName") or "4 Week Camp",
+                    "Date Range": f"{fmt_date(start)} \u2013 {fmt_date(end)}" if (start or end) else "",
+                    "Days": "/".join(d[:3] for d in days),
+                    "Class Level": level,
+                    **common,
+                })
+            else:
+                if len(days) > 1:
+                    multi_day += 1
+                weekly_rows.append({"Day": days[0] if days else "", "Class Level": level, **common})
+    print(f"[FOSS-RELAY] {slug}: sessions -> " + ("; ".join(session_desc) or "none"))
+    print(f"[FOSS-RELAY] {slug}: {n_classes} classes; fields returned: availableSpotCount {have_left}/{n_classes}, "
+          f"capacity {have_cap}/{n_classes}, spotsTaken {have_taken}/{n_classes}; classTypes: {', '.join(sorted(type_names)) or 'none'}"
+          + (f"; multi-day weekly classes: {multi_day}" if multi_day else ""))
+    if unmapped_levels:
+        print(f"[FOSS-RELAY] {slug}: WARNING unmapped levels: {sorted(unmapped_levels)}")
+    # Downstream (update_dashboard.py / append_history.py) turns a blank capacity or
+    # enrolled into 0, which would record fabricated zeros. If Relay did not return
+    # capacity for some class, do not write a CSV for this location.
+    missing = [r for r in weekly_rows + camp_rows if r["Total Capacity"] == "" or r["Enrolled"] == ""]
+    if missing:
+        raise RelayError(f"Relay did not return capacity/enrolled for {len(missing)}/{n_classes} classes at {slug}; "
+                         "CSV not written so the dashboard keeps its last real pull")
+    return {
+        "weeklyCount": len(weekly_rows),
+        "campCount": len(camp_rows),
+        "previewCount": preview_count,
+        "csv": rows_to_csv(weekly_rows, WEEKLY_HEADER),
+        "campCsv": rows_to_csv(camp_rows, CAMP_HEADER) if camp_rows else None,
+        "sessionQuarter": "Relay",
+        "sessionYear": "",
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out_dir")
@@ -286,16 +644,24 @@ def main():
         sys.exit("--only matched no known facility slugs")
 
     token = login(email, password)
-    print(f"[FOSS-API] Logged in as {email}")
+    print("[FOSS-API] Logged in to the legacy Family Account API")
 
-    season_id = get_current_season_id(token, ids[0])
+    legacy_ids = [fid for fid in ids if FACILITIES[fid] not in RELAY_SLUGS]
+    season_id = get_current_season_id(token, legacy_ids[0]) if legacy_ids else None
+    relay = RelaySession(email, password)
+    relay_wanted = [FACILITIES[fid] for fid in ids if FACILITIES[fid] in RELAY_SLUGS]
+    if relay_wanted:
+        print(f"[FOSS-RELAY] {len(relay_wanted)} location(s) on Relay: {', '.join(relay_wanted)}")
 
     errors = []
     camp_locs = []
     for fid in ids:
         slug = FACILITIES[fid]
         try:
-            res = extract_facility(token, fid, season_id)
+            if slug in RELAY_SLUGS:
+                res = relay_extract_facility(relay, slug)
+            else:
+                res = extract_facility(token, fid, season_id)
         except Exception as e:
             errors.append((slug, str(e)))
             print(f"[FOSS-API] ERROR facility {fid} ({slug}): {e}")

@@ -288,14 +288,232 @@
     });
   }
 
+
+  // -------------------------------------------------------------------------
+  // FOSS Relay (accounts.fossswimschool.com). Since Dec 14 2026 the MO/IA
+  // locations (old facilityIds 18, 20, 21, 24, 26, 28) live on Relay, and the
+  // legacy SelectClasses/v2 answers 400 "Facility was not found." for them.
+  // Relay uses UUID locations + GraphQL. Keep RELAY_FACILITIES in sync with
+  // foss_api_extract.py; add a slug -> Relay UUID here when more locations move.
+  // Run this script on a signed-in https://accounts.fossswimschool.com tab: it
+  // reads the Relay JWT from localStorage('foss_access_token'). On the legacy
+  // account.fossswimschool.com tab that token is absent (and Relay is another
+  // origin), so Relay locations are reported as errors there; the scheduled
+  // GitHub Actions pull uses foss_api_extract.py, which signs in to Relay itself.
+  // -------------------------------------------------------------------------
+  var RELAY_BASE = 'https://accounts.fossswimschool.com';
+  var RELAY_TOKEN_KEY = 'foss_access_token';
+  var RELAY_FACILITIES = {
+    'ofallon': '00000000-0000-0000-0000-000000000080',
+    'ankeny': '00000000-0000-0000-0000-000000000005',
+    'ballwin': '00000000-0000-0000-0000-000000000077',
+    'st_charles': '00000000-0000-0000-0000-000000000086',
+    'rock_hill': '00000000-0000-0000-0000-000000000083',
+    'creve_coeur': '00000000-0000-0000-0000-000000000008'
+  };
+
+  var relayState = { memberIds: null, withCapacity: true };
+
+  function relayToken() {
+    var t = null;
+    try { t = localStorage.getItem(RELAY_TOKEN_KEY); } catch (e) {}
+    if (!t) throw new Error('No Relay token (' + RELAY_TOKEN_KEY + ') in this tab; run on a signed-in accounts.fossswimschool.com tab');
+    return t;
+  }
+
+  function relayGql(query, variables) {
+    return fetch(RELAY_BASE + '/graphql', {
+      method: 'POST',
+      headers: { 'authorization': 'Bearer ' + relayToken(), 'content-type': 'application/json', 'accept': 'application/json' },
+      body: JSON.stringify({ query: query, variables: variables || {} })
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) throw new Error('Relay GraphQL HTTP ' + r.status);
+      return r.json();
+    }).then(function (p) { return { data: p.data, errors: p.errors || [] }; });
+  }
+
+  function relayErrText(errors) {
+    return errors.map(function (e) { return String(e.message); }).join('; ').slice(0, 600);
+  }
+
+  function relaySessionsQuery(withCapacity) {
+    var cap = withCapacity ? '\n            capacity\n            spotsTaken' : '';
+    return 'query RelayClassSearchSessions($input: SessionsQueryInput, $classesFilter: SessionClassesFilter, $memberIds: [UUID!]!) {\n' +
+      '  getSessions(input: $input) {\n    __typename\n    ... on PaginatedSessions {\n      items {\n' +
+      '        id\n        internalName\n        externalName\n        startAt\n        endAt\n        sessionType { id name lessonType }\n' +
+      '        classes(filter: $classesFilter, classSearch: true) {\n          id\n          name\n          levelId\n          startTime\n          endTime\n          days\n          firstLessonDate\n' +
+      '          availableSpotCount\n          capacityStatus' + cap + '\n          level { id name abbreviation }\n          classType { id name }\n' +
+      '        }\n      }\n    }\n    ... on ValidationError { code message }\n  }\n}';
+  }
+
+  function relayEnsureMembers() {
+    if (relayState.memberIds) return Promise.resolve(relayState.memberIds);
+    return relayGql('query GetCurrentUser { getCurrentUser { userId familyId } }').then(function (r) {
+      var fam = r.data && r.data.getCurrentUser && r.data.getCurrentUser.familyId;
+      if (!fam) throw new Error('Relay getCurrentUser returned no familyId ' + relayErrText(r.errors));
+      return relayGql('query RelayFamily($familyId: UUID!) { getFamilyById(id: $familyId) { __typename ... on FamilyDetail { id members(filter: { deletedAt: { isNull: true } }) { id } } ... on ValidationError { code message } } }', { familyId: fam });
+    }).then(function (r) {
+      var f = r.data && r.data.getFamilyById;
+      if (!f || f.__typename !== 'FamilyDetail') throw new Error('Relay getFamilyById failed ' + relayErrText(r.errors));
+      relayState.memberIds = (f.members || []).map(function (m) { return m.id; }).filter(Boolean);
+      if (!relayState.memberIds.length) throw new Error('Relay family has no members');
+      console.log('[FOSS-RELAY] Family loaded: ' + relayState.memberIds.length + ' member(s)');
+      return relayState.memberIds;
+    });
+  }
+
+  function relayFetchLocation(locationId) {
+    return relayEnsureMembers().then(function (memberIds) {
+      var now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+      var vars = {
+        input: { fetchAll: true, classSearch: true, now: now,
+                 filter: { activeFlag: { eq: true }, location: { eq: locationId } },
+                 sort: { field: 'externalName', direction: 'ASC' } },
+        classesFilter: { activeFlag: { eq: true }, now: now, locationId: { eq: locationId }, tokenRequiredFlag: { eq: false } },
+        memberIds: memberIds
+      };
+      return relayGql(relaySessionsQuery(relayState.withCapacity), vars).then(function (r) {
+        if (relayState.withCapacity && r.errors.length) {
+          console.warn('[FOSS-RELAY] capacity/spotsTaken not readable (' + relayErrText(r.errors) + '); retrying without them');
+          relayState.withCapacity = false;
+          return relayGql(relaySessionsQuery(false), vars);
+        }
+        return r;
+      }).then(function (r) {
+        if (r.errors.length) throw new Error('Relay class search errors: ' + relayErrText(r.errors));
+        var gs = (r.data && r.data.getSessions) || {};
+        if (gs.__typename !== 'PaginatedSessions') throw new Error('Relay class search returned ' + gs.__typename + ': ' + (gs.message || ''));
+        return gs.items || [];
+      });
+    });
+  }
+
+  var DAY_NAMES = { sunday: 'Sunday', monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday', thursday: 'Thursday', friday: 'Friday', saturday: 'Saturday' };
+  var ABBR_TO_LEVEL = {};
+  Object.keys(LEVEL_NAMES).forEach(function (k) {
+    var m = /\(([^)]+)\)\s*$/.exec(LEVEL_NAMES[k]);
+    if (m) { ABBR_TO_LEVEL[m[1].toUpperCase()] = LEVEL_NAMES[k]; ABBR_TO_LEVEL[m[1].replace('+', '').toUpperCase()] = LEVEL_NAMES[k]; }
+  });
+
+  function relayLevelLabel(cls) {
+    var lvl = cls.level || {};
+    var keys = [lvl.abbreviation, lvl.name];
+    for (var i = 0; i < keys.length; i++) {
+      var k = String(keys[i] || '').trim().toUpperCase();
+      if (ABBR_TO_LEVEL[k]) return ABBR_TO_LEVEL[k];
+    }
+    var ids = Object.keys(LEVEL_NAMES);
+    for (var j = 0; j < ids.length; j++) {
+      if (String(lvl.name || '').trim().toLowerCase() === LEVEL_NAMES[ids[j]].split(' (')[0].toLowerCase()) return LEVEL_NAMES[ids[j]];
+    }
+    return null;
+  }
+
+  function relayText(session, cls) {
+    var st = session.sessionType || {};
+    return [session.internalName, session.externalName, st.name, cls && cls.classType && cls.classType.name, cls && cls.name]
+      .map(function (x) { return String(x || ''); }).join(' ').toLowerCase();
+  }
+  function relayIsPreview(session, cls) { return relayText(session, cls).indexOf('preview') >= 0; }
+  function relayIsCamp(session) {
+    var st = session.sessionType || {};
+    return [st.name, session.internalName, session.externalName].map(function (x) { return String(x || ''); }).join(' ').toLowerCase().indexOf('camp') >= 0;
+  }
+  function relayIsPrivate(cls) {
+    return [cls.classType && cls.classType.name, cls.name].map(function (x) { return String(x || ''); }).join(' ').toLowerCase().indexOf('private') >= 0;
+  }
+  function relayClassLevel(session, cls) {
+    var preview = relayIsPreview(session, cls);
+    if (relayIsPrivate(cls)) return preview ? 'Preview Private (PRE)' : 'Private Lesson (PV)';
+    var nm = relayLevelLabel(cls);
+    if (nm === null) { var lvl = cls.level || {}; nm = 'Level ' + (lvl.abbreviation || lvl.name || cls.levelId); }
+    return preview ? 'Preview ' + nm : nm;
+  }
+  function relayTimePart(v) { var s = String(v || ''); var i = s.indexOf('T'); return i >= 0 ? s.slice(i + 1) : s; }
+  function relayDays(cls) {
+    var d = cls.days || [];
+    if (typeof d === 'string') d = [d];
+    return d.map(function (x) { var s = String(x).toLowerCase(); return DAY_NAMES[s] || (s.charAt(0).toUpperCase() + s.slice(1)); });
+  }
+  function relayCounts(cls) {
+    var left = cls.availableSpotCount != null ? cls.availableSpotCount : null;
+    var cap = cls.capacity != null ? cls.capacity : null;
+    var taken = cls.spotsTaken != null ? cls.spotsTaken : null;
+    if (cap === null && taken !== null && left !== null) cap = taken + left;
+    if (taken === null && cap !== null && left !== null) taken = cap - left;
+    if (left === null && cap !== null && taken !== null) left = cap - taken;
+    return { left: left, cap: cap, enrolled: taken };
+  }
+  function relayCommon(cls) {
+    var c = relayCounts(cls);
+    var start = relayTimePart(cls.startTime), end = relayTimePart(cls.endTime);
+    return {
+      'Time': start ? to12h(start) : '',
+      'Time Range': (start && end) ? (to12h(start) + ' \u2013 ' + to12h(end)) : '',
+      'Spots Left': c.left !== null ? c.left : '',
+      'Total Capacity': c.cap !== null ? c.cap : '',
+      'Enrolled': c.enrolled !== null ? c.enrolled : '',
+      'Student:Teacher Ratio': c.cap !== null ? (c.cap + ':1') : ''
+    };
+  }
+
+  function relayExtractFacility(slug) {
+    return relayFetchLocation(RELAY_FACILITIES[slug]).then(function (sessions) {
+      var weeklyRows = [], campRows = [], previewCount = 0, seen = {}, n = 0, haveCap = 0, haveTaken = 0, haveLeft = 0, desc = [];
+      sessions.forEach(function (sess) {
+        var classes = sess.classes || [];
+        var st = sess.sessionType || {};
+        desc.push((sess.externalName || sess.internalName) + ' [' + st.name + '/' + st.lessonType + '] ' +
+                  String(sess.startAt).slice(0, 10) + '..' + String(sess.endAt).slice(0, 10) + ': ' + classes.length);
+        classes.forEach(function (cls) {
+          if (seen[cls.id]) return;
+          seen[cls.id] = true;
+          n++;
+          if (cls.capacity != null) haveCap++;
+          if (cls.spotsTaken != null) haveTaken++;
+          if (cls.availableSpotCount != null) haveLeft++;
+          if (relayIsPreview(sess, cls)) previewCount++;
+          var common = relayCommon(cls);
+          var days = relayDays(cls);
+          var level = relayClassLevel(sess, cls);
+          var row;
+          if (relayIsCamp(sess)) {
+            row = { 'Camp Name': sess.externalName || sess.internalName || '4 Week Camp',
+                    'Date Range': (sess.startAt || sess.endAt) ? (fmtDate(sess.startAt) + ' \u2013 ' + fmtDate(sess.endAt)) : '',
+                    'Days': days.map(function (d) { return d.slice(0, 3); }).join('/'), 'Class Level': level };
+            Object.keys(common).forEach(function (k) { row[k] = common[k]; });
+            campRows.push(row);
+          } else {
+            row = { 'Day': days[0] || '', 'Class Level': level };
+            Object.keys(common).forEach(function (k) { row[k] = common[k]; });
+            weeklyRows.push(row);
+          }
+        });
+      });
+      console.log('[FOSS-RELAY] ' + slug + ': sessions -> ' + (desc.join('; ') || 'none'));
+      console.log('[FOSS-RELAY] ' + slug + ': ' + n + ' classes; fields returned: availableSpotCount ' + haveLeft + '/' + n +
+                  ', capacity ' + haveCap + '/' + n + ', spotsTaken ' + haveTaken + '/' + n);
+      // Downstream turns blank capacity/enrolled into 0; don't emit a CSV that would record fabricated zeros.
+      var missing = weeklyRows.concat(campRows).filter(function (r) { return r['Total Capacity'] === '' || r['Enrolled'] === ''; });
+      if (missing.length) throw new Error('Relay did not return capacity/enrolled for ' + missing.length + '/' + n + ' classes at ' + slug + '; CSV not produced');
+      return { weeklyCount: weeklyRows.length, campCount: campRows.length, previewCount: previewCount,
+               facilityName: slug, sessionQuarter: 'Relay', sessionYear: '',
+               csv: rowsToCsv(weeklyRows, WEEKLY_HEADER), campCsv: campRows.length ? rowsToCsv(campRows, CAMP_HEADER) : null };
+    });
+  }
+
   window.fossApiExtract = function (facilityIds) {
     var ids = facilityIds || Object.keys(FACILITIES).map(Number);
     var out = { csvByFacility: {}, campCsvByFacility: {}, meta: {}, errors: [] };
-    return getCurrentSeasonId(ids[0]).then(function (seasonId) {
+    var legacyIds = ids.filter(function (fid) { return !RELAY_FACILITIES[FACILITIES[fid]]; });
+    var seasonP = legacyIds.length ? getCurrentSeasonId(legacyIds[0]) : Promise.resolve(null);
+    return seasonP.then(function (seasonId) {
       var chain = Promise.resolve();
       ids.forEach(function (fid) {
         chain = chain.then(function () {
-          return extractFacility(fid, seasonId).then(function (res) {
+          var slugForFid = FACILITIES[fid];
+          var p = RELAY_FACILITIES[slugForFid] ? relayExtractFacility(slugForFid) : extractFacility(fid, seasonId);
+          return p.then(function (res) {
             var slug = FACILITIES[fid] || ('facility_' + fid);
             out.csvByFacility[slug] = res.csv;
             try { localStorage.setItem('foss_api_csv_' + slug, res.csv); } catch (e) {}
