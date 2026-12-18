@@ -340,6 +340,7 @@ query RelayClassSearchSessions($input: SessionsQueryInput, $classesFilter: Sessi
           capacityStatus%s
           level { id name abbreviation }
           classType { id name }
+          pricingForMembers(memberIds: $memberIds) { memberId }
         }
       }
     }
@@ -538,7 +539,7 @@ class RelaySession:
             "memberIds": self.member_ids,
         }
         data, errors = relay_gql(self.token, relay_sessions_query(self.with_capacity), variables)
-        if self.with_capacity and errors:
+        if self.with_capacity and errors and any(k in relay_err_text(errors).lower() for k in ("capacity", "spotstaken")):
             msg = relay_err_text(errors)
             print(f"[FOSS-RELAY] capacity/spotsTaken not readable with this login ({msg}); retrying without them")
             self.with_capacity = False

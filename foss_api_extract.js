@@ -342,7 +342,7 @@
       '  getSessions(input: $input) {\n    __typename\n    ... on PaginatedSessions {\n      items {\n' +
       '        id\n        internalName\n        externalName\n        startAt\n        endAt\n        sessionType { id name lessonType }\n' +
       '        classes(filter: $classesFilter, classSearch: true) {\n          id\n          name\n          levelId\n          startTime\n          endTime\n          days\n          firstLessonDate\n' +
-      '          availableSpotCount\n          capacityStatus' + cap + '\n          level { id name abbreviation }\n          classType { id name }\n' +
+      '          availableSpotCount\n          capacityStatus' + cap + '\n          level { id name abbreviation }\n          classType { id name }\n          pricingForMembers(memberIds: $memberIds) { memberId }\n' +
       '        }\n      }\n    }\n    ... on ValidationError { code message }\n  }\n}';
   }
 
@@ -373,7 +373,7 @@
         memberIds: memberIds
       };
       return relayGql(relaySessionsQuery(relayState.withCapacity), vars).then(function (r) {
-        if (relayState.withCapacity && r.errors.length) {
+        if (relayState.withCapacity && r.errors.length && /capacity|spotstaken/i.test(relayErrText(r.errors))) {
           console.warn('[FOSS-RELAY] capacity/spotsTaken not readable (' + relayErrText(r.errors) + '); retrying without them');
           relayState.withCapacity = false;
           return relayGql(relaySessionsQuery(false), vars);
