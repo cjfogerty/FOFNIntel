@@ -415,6 +415,11 @@
       .map(function (x) { return String(x || ''); }).join(' ').toLowerCase();
   }
   function relayIsPreview(session, cls) { return relayText(session, cls).indexOf('preview') >= 0; }
+  // Family Swim sessions are not swim lessons and were never in the legacy catalog.
+  function relayIsFamilySwim(session) {
+    var st = session.sessionType || {};
+    return [st.name, session.internalName, session.externalName].map(function (x) { return String(x || ''); }).join(' ').toLowerCase().indexOf('family swim') >= 0;
+  }
   function relayIsCamp(session) {
     var st = session.sessionType || {};
     return [st.name, session.internalName, session.externalName].map(function (x) { return String(x || ''); }).join(' ').toLowerCase().indexOf('camp') >= 0;
@@ -459,9 +464,10 @@
 
   function relayExtractFacility(slug) {
     return relayFetchLocation(RELAY_FACILITIES[slug]).then(function (sessions) {
-      var weeklyRows = [], campRows = [], previewCount = 0, seen = {}, n = 0, haveCap = 0, haveTaken = 0, haveLeft = 0, desc = [];
+      var weeklyRows = [], campRows = [], previewCount = 0, seen = {}, n = 0, haveCap = 0, haveTaken = 0, haveLeft = 0, desc = [], excludedFamilySwim = 0;
       sessions.forEach(function (sess) {
         var classes = sess.classes || [];
+        if (relayIsFamilySwim(sess)) { excludedFamilySwim += classes.length; return; }
         var st = sess.sessionType || {};
         desc.push((sess.externalName || sess.internalName) + ' [' + st.name + '/' + st.lessonType + '] ' +
                   String(sess.startAt).slice(0, 10) + '..' + String(sess.endAt).slice(0, 10) + ': ' + classes.length);
@@ -492,7 +498,7 @@
       });
       console.log('[FOSS-RELAY] ' + slug + ': sessions -> ' + (desc.join('; ') || 'none'));
       console.log('[FOSS-RELAY] ' + slug + ': ' + n + ' classes; fields returned: availableSpotCount ' + haveLeft + '/' + n +
-                  ', capacity ' + haveCap + '/' + n + ', spotsTaken ' + haveTaken + '/' + n);
+                  ', capacity ' + haveCap + '/' + n + ', spotsTaken ' + haveTaken + '/' + n + (excludedFamilySwim ? ('; excluded ' + excludedFamilySwim + ' Family Swim classes (not lessons)') : ''));
       // Downstream turns blank capacity/enrolled into 0; don't emit a CSV that would record fabricated zeros.
       var missing = weeklyRows.concat(campRows).filter(function (r) { return r['Total Capacity'] === '' || r['Enrolled'] === ''; });
       if (missing.length) throw new Error('Relay did not return capacity/enrolled for ' + missing.length + '/' + n + ' classes at ' + slug + '; CSV not produced');

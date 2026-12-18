@@ -447,6 +447,14 @@ def relay_is_preview(session, cls):
     return "preview" in s
 
 
+def relay_is_family_swim(session):
+    """Family Swim sessions are not swim lessons and were never in the legacy
+    SelectClasses/v2 catalog; including them adds large no-level capacity."""
+    st = session.get("sessionType") or {}
+    s = " ".join(str(x or "") for x in (st.get("name"), session.get("internalName"), session.get("externalName"))).lower()
+    return "family swim" in s
+
+
 def relay_is_camp(session):
     st = session.get("sessionType") or {}
     s = " ".join(str(x or "") for x in (st.get("name"), session.get("internalName"), session.get("externalName"))).lower()
@@ -563,8 +571,12 @@ def relay_extract_facility(relay, slug):
     unmapped_levels, session_desc = set(), []
     type_names = set()
     multi_day = 0
+    excluded_family_swim = 0
     for sess in sessions:
         classes = sess.get("classes") or []
+        if relay_is_family_swim(sess):
+            excluded_family_swim += len(classes)
+            continue
         st = sess.get("sessionType") or {}
         session_desc.append(f"{sess.get('externalName') or sess.get('internalName')} "
                             f"[{st.get('name')}/{st.get('lessonType')}] {str(sess.get('startAt'))[:10]}..{str(sess.get('endAt'))[:10]}: {len(classes)}")
@@ -605,7 +617,8 @@ def relay_extract_facility(relay, slug):
     print(f"[FOSS-RELAY] {slug}: sessions -> " + ("; ".join(session_desc) or "none"))
     print(f"[FOSS-RELAY] {slug}: {n_classes} classes; fields returned: availableSpotCount {have_left}/{n_classes}, "
           f"capacity {have_cap}/{n_classes}, spotsTaken {have_taken}/{n_classes}; classTypes: {', '.join(sorted(type_names)) or 'none'}"
-          + (f"; multi-day weekly classes: {multi_day}" if multi_day else ""))
+          + (f"; multi-day weekly classes: {multi_day}" if multi_day else "")
+          + (f"; excluded {excluded_family_swim} Family Swim classes (not lessons)" if excluded_family_swim else ""))
     if unmapped_levels:
         print(f"[FOSS-RELAY] {slug}: WARNING unmapped levels: {sorted(unmapped_levels)}")
     # Downstream (update_dashboard.py / append_history.py) turns a blank capacity or
