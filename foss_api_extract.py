@@ -101,7 +101,9 @@ def api_post(path, token, body):
         headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
         timeout=30,
     )
-    r.raise_for_status()
+    if not r.ok:
+        print(f"[FOSS-API] HTTP {r.status_code} on {path}: {r.text[:2000]}", file=sys.stderr)
+        r.raise_for_status()
     return r.json()
 
 
