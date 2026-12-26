@@ -462,6 +462,74 @@
     };
   }
 
+  var RELAY_MISSING_COUNT_FAIL_RATIO = 0.10;
+  function relayScheduleKey(row, camp) {
+    if (camp) return [row['Camp Name'], row['Date Range'], row['Days'], row['Time'], row['Class Level'], row['Time Range']].join('\t');
+    return [row['Day'], row['Time'], row['Class Level'], row['Time Range']].join('\t');
+  }
+  function relayPreviousCountsByKey(slug) {
+    var byKey = {};
+    function ingest(csv, camp) {
+      if (!csv) return;
+      var lines = String(csv).split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return;
+      var header = lines[0].split(',');
+      for (var i = 1; i < lines.length; i++) {
+        var cols = lines[i].split(','), row = {};
+        for (var h = 0; h < header.length; h++) row[header[h]] = cols[h];
+        if (row['Total Capacity'] === '' || row['Enrolled'] === '' || row['Total Capacity'] == null) continue;
+        byKey[relayScheduleKey(row, camp)] = row;
+      }
+    }
+    try { ingest(localStorage.getItem('foss_api_csv_' + slug), false); } catch (e) {}
+    try { ingest(localStorage.getItem('foss_api_campcsv_' + slug), true); } catch (e) {}
+    return byKey;
+  }
+  function relayResolveMissingCounts(slug, weeklyRows, campRows, n) {
+    var missing = weeklyRows.concat(campRows).filter(function (r) { return r['Total Capacity'] === '' || r['Enrolled'] === ''; });
+    missing.forEach(function (r) {
+      var a = r._audit || {};
+      console.log('[FOSS-RELAY] ' + slug + ': class missing counts: id=' + a.id + ' name=' + JSON.stringify(a.name) +
+                  ' classType=' + JSON.stringify(a.classType) + ' session=' + JSON.stringify(a.session) +
+                  ' sessionType=' + JSON.stringify(a.sessionType) + ' status=' + JSON.stringify(a.status) +
+                  ' level=' + JSON.stringify(r['Class Level']));
+    });
+    if (n && (missing.length / n) > RELAY_MISSING_COUNT_FAIL_RATIO) {
+      throw new Error('Relay did not return capacity/enrolled for ' + missing.length + '/' + n + ' classes at ' + slug +
+                      ' (>' + Math.round(RELAY_MISSING_COUNT_FAIL_RATIO * 100) + '%); CSV not produced');
+    }
+    var prev = relayPreviousCountsByKey(slug);
+    function keep(rows, camp) {
+      var out = [], carried = 0, skipped = 0;
+      rows.forEach(function (r) {
+        if (r['Total Capacity'] !== '' && r['Enrolled'] !== '') { out.push(r); return; }
+        var hit = prev[relayScheduleKey(r, camp)];
+        if (hit) {
+          r['Spots Left'] = hit['Spots Left'];
+          r['Total Capacity'] = hit['Total Capacity'];
+          r['Enrolled'] = hit['Enrolled'];
+          r['Student:Teacher Ratio'] = hit['Student:Teacher Ratio'] || (hit['Total Capacity'] + ':1');
+          carried++;
+          console.log('[FOSS-RELAY] ' + slug + ': WARNING carried forward last known counts for class ' +
+                      ((r._audit || {}).id) + ' by schedule');
+          out.push(r);
+        } else {
+          skipped++;
+          console.log('[FOSS-RELAY] ' + slug + ': WARNING dropping class ' + ((r._audit || {}).id) +
+                      ' -- Relay returned no counts and no previous capacity/enrolled was found');
+        }
+      });
+      return { rows: out, carried: carried, skipped: skipped };
+    }
+    var w = keep(weeklyRows, false), c = keep(campRows, true);
+    if (missing.length) {
+      console.log('[FOSS-RELAY] ' + slug + ': ' + missing.length + '/' + n + ' classes lacked counts; carried forward ' +
+                  (w.carried + c.carried) + ', dropped ' + (w.skipped + c.skipped));
+    }
+    relayResolveMissingCounts.campRows = c.rows;
+    return { weeklyRows: w.rows, campRows: c.rows };
+  }
+
   function relayExtractFacility(slug) {
     return relayFetchLocation(RELAY_FACILITIES[slug]).then(function (sessions) {
       var weeklyRows = [], campRows = [], previewCount = 0, seen = {}, n = 0, haveCap = 0, haveTaken = 0, haveLeft = 0, desc = [], excludedFamilySwim = 0;
@@ -488,10 +556,16 @@
                     'Date Range': (sess.startAt || sess.endAt) ? (fmtDate(sess.startAt) + ' \u2013 ' + fmtDate(sess.endAt)) : '',
                     'Days': days.map(function (d) { return d.slice(0, 3); }).join('/'), 'Class Level': level };
             Object.keys(common).forEach(function (k) { row[k] = common[k]; });
+            row._audit = { id: cls.id, name: cls.name, classType: (cls.classType || {}).name,
+                           session: sess.externalName || sess.internalName, sessionType: st.name,
+                           status: cls.capacityStatus, camp: true };
             campRows.push(row);
           } else {
             row = { 'Day': days[0] || '', 'Class Level': level };
             Object.keys(common).forEach(function (k) { row[k] = common[k]; });
+            row._audit = { id: cls.id, name: cls.name, classType: (cls.classType || {}).name,
+                           session: sess.externalName || sess.internalName, sessionType: st.name,
+                           status: cls.capacityStatus, camp: false };
             weeklyRows.push(row);
           }
         });
@@ -499,9 +573,12 @@
       console.log('[FOSS-RELAY] ' + slug + ': sessions -> ' + (desc.join('; ') || 'none'));
       console.log('[FOSS-RELAY] ' + slug + ': ' + n + ' classes; fields returned: availableSpotCount ' + haveLeft + '/' + n +
                   ', capacity ' + haveCap + '/' + n + ', spotsTaken ' + haveTaken + '/' + n + (excludedFamilySwim ? ('; excluded ' + excludedFamilySwim + ' Family Swim classes (not lessons)') : ''));
-      // Downstream turns blank capacity/enrolled into 0; don't emit a CSV that would record fabricated zeros.
-      var missing = weeklyRows.concat(campRows).filter(function (r) { return r['Total Capacity'] === '' || r['Enrolled'] === ''; });
-      if (missing.length) throw new Error('Relay did not return capacity/enrolled for ' + missing.length + '/' + n + ' classes at ' + slug + '; CSV not produced');
+      var resolved = relayResolveMissingCounts(slug, weeklyRows, campRows, n);
+      weeklyRows = resolved.weeklyRows;
+      campRows = resolved.campRows;
+      previewCount = weeklyRows.concat(campRows).filter(function (r) { return String(r['Class Level'] || '').indexOf('Preview') === 0; }).length;
+      weeklyRows.forEach(function (r) { delete r._audit; });
+      campRows.forEach(function (r) { delete r._audit; });
       return { weeklyCount: weeklyRows.length, campCount: campRows.length, previewCount: previewCount,
                facilityName: slug, sessionQuarter: 'Relay', sessionYear: '',
                csv: rowsToCsv(weeklyRows, WEEKLY_HEADER), campCsv: campRows.length ? rowsToCsv(campRows, CAMP_HEADER) : null };

@@ -23,6 +23,7 @@ Usage:
 import argparse
 import csv
 import io
+import json
 import os
 import re
 import sys
@@ -490,6 +491,242 @@ def relay_row_common(cls):
     }
 
 
+# If more than this share of a location's classes come back without counts,
+# treat it as a Relay outage / schema break and refuse to write the CSV.
+RELAY_MISSING_COUNT_FAIL_RATIO = 0.10
+RELAY_COUNTS_DIRNAME = "relay_last_counts"
+REPO_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def relay_row_missing_counts(row):
+    return row.get("Total Capacity") == "" or row.get("Enrolled") == ""
+
+
+def relay_schedule_key(row, camp=False):
+    if camp:
+        return (
+            str(row.get("Camp Name") or ""),
+            str(row.get("Date Range") or ""),
+            str(row.get("Days") or ""),
+            str(row.get("Time") or ""),
+            str(row.get("Class Level") or ""),
+            str(row.get("Time Range") or ""),
+        )
+    return (
+        str(row.get("Day") or ""),
+        str(row.get("Time") or ""),
+        str(row.get("Class Level") or ""),
+        str(row.get("Time Range") or ""),
+    )
+
+
+def relay_apply_counts(row, left, cap, enrolled):
+    if left is None and cap is not None and enrolled is not None:
+        left = cap - enrolled
+    row["Spots Left"] = left if left is not None else ""
+    row["Total Capacity"] = cap if cap is not None else ""
+    row["Enrolled"] = enrolled if enrolled is not None else ""
+    row["Student:Teacher Ratio"] = f"{cap}:1" if cap is not None else ""
+    return row
+
+
+def relay_class_audit(session, cls):
+    days = relay_days(cls)
+    return {
+        "id": cls.get("id"),
+        "name": cls.get("name"),
+        "classType": (cls.get("classType") or {}).get("name"),
+        "session": session.get("externalName") or session.get("internalName"),
+        "sessionType": (session.get("sessionType") or {}).get("name"),
+        "status": cls.get("capacityStatus"),
+        "level": relay_class_level(session, cls),
+        "day": days[0] if days else "",
+        "time": to12h(relay_time_part(cls.get("startTime"))) if cls.get("startTime") else "",
+        "availableSpotCount": cls.get("availableSpotCount"),
+        "capacity": cls.get("capacity"),
+        "spotsTaken": cls.get("spotsTaken"),
+    }
+
+
+def relay_format_missing_class(audit):
+    return (
+        f"id={audit.get('id')} name={audit.get('name')!r} classType={audit.get('classType')!r} "
+        f"session={audit.get('session')!r} sessionType={audit.get('sessionType')!r} "
+        f"status={audit.get('status')!r} level={audit.get('level')!r} "
+        f"day={audit.get('day')!r} time={audit.get('time')!r} "
+        f"availableSpotCount={audit.get('availableSpotCount')!r} "
+        f"capacity={audit.get('capacity')!r} spotsTaken={audit.get('spotsTaken')!r}"
+    )
+
+
+def _parse_int(v):
+    if v is None or v == "":
+        return None
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _counts_from_mapping(src):
+    cap = _parse_int(src.get("capacity", src.get("Total Capacity")))
+    enrolled = _parse_int(src.get("enrolled", src.get("Enrolled")))
+    left = _parse_int(src.get("spotsLeft", src.get("Spots Left")))
+    if cap is None or enrolled is None:
+        return None
+    if left is None:
+        left = cap - enrolled
+    return {"spotsLeft": left, "capacity": cap, "enrolled": enrolled}
+
+
+def load_relay_last_counts(slug, repo_dir=None):
+    """Last-known counts keyed by class id, plus a schedule-key fallback index.
+
+    Class-id history lives in relay_last_counts/<slug>.json after the first
+    successful pull. Until that file exists, fall back to the location
+    dashboard's RAW_DATA / CAMP_RAW_DATA (matched by day/time/level), which is
+    the last real CSV written into the HTML.
+    """
+    repo_dir = repo_dir or REPO_DIR
+    by_id, by_key = {}, {}
+    sidecar = os.path.join(repo_dir, RELAY_COUNTS_DIRNAME, f"{slug}.json")
+    if os.path.exists(sidecar):
+        try:
+            with open(sidecar, encoding="utf-8") as f:
+                payload = json.load(f)
+        except (OSError, ValueError):
+            payload = {}
+        for cid, rec in (payload.get("classes") or {}).items():
+            counts = _counts_from_mapping(rec)
+            if not counts:
+                continue
+            by_id[str(cid)] = counts
+            camp = bool(rec.get("camp"))
+            key = relay_schedule_key({
+                "Camp Name": rec.get("campName"),
+                "Date Range": rec.get("dateRange"),
+                "Days": rec.get("days"),
+                "Day": rec.get("day"),
+                "Time": rec.get("time"),
+                "Class Level": rec.get("classLevel"),
+                "Time Range": rec.get("timeRange"),
+            }, camp=camp)
+            by_key.setdefault(key, counts)
+
+    html_path = os.path.join(repo_dir, f"{slug}.html")
+    if os.path.exists(html_path):
+        try:
+            html = open(html_path, encoding="utf-8").read()
+        except OSError:
+            html = ""
+        for camp, pattern in (
+            (False, r"const RAW_DATA = (\[.*?\]);"),
+            (True, r"const CAMP_RAW_DATA = (\[.*?\]);"),
+        ):
+            m = re.search(pattern, html, re.S)
+            if not m:
+                continue
+            try:
+                rows = json.loads(m.group(1))
+            except ValueError:
+                continue
+            for row in rows:
+                counts = _counts_from_mapping(row)
+                if not counts:
+                    continue
+                by_key.setdefault(relay_schedule_key(row, camp=camp), counts)
+    return {"by_id": by_id, "by_key": by_key}
+
+
+def save_relay_last_counts(slug, records, repo_dir=None):
+    repo_dir = repo_dir or REPO_DIR
+    out_dir = os.path.join(repo_dir, RELAY_COUNTS_DIRNAME)
+    os.makedirs(out_dir, exist_ok=True)
+    classes = {}
+    for rec in records:
+        row = rec["row"]
+        counts = _counts_from_mapping(row)
+        if not counts or not rec.get("id"):
+            continue
+        classes[str(rec["id"])] = {
+            **counts,
+            "camp": rec.get("camp", False),
+            "campName": row.get("Camp Name"),
+            "dateRange": row.get("Date Range"),
+            "days": row.get("Days"),
+            "day": row.get("Day"),
+            "time": row.get("Time"),
+            "classLevel": row.get("Class Level"),
+            "timeRange": row.get("Time Range"),
+            "name": rec.get("name"),
+        }
+    path = os.path.join(out_dir, f"{slug}.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"slug": slug, "classes": classes}, f, indent=2, sort_keys=True)
+        f.write("\n")
+    return path
+
+
+def relay_lookup_previous_counts(rec, previous):
+    previous = previous or {}
+    by_id = previous.get("by_id") or {}
+    by_key = previous.get("by_key") or {}
+    cid = rec.get("id")
+    if cid is not None and str(cid) in by_id:
+        return by_id[str(cid)], "class id"
+    key = relay_schedule_key(rec["row"], camp=rec.get("camp", False))
+    if key in by_key:
+        return by_key[key], "schedule"
+    return None, None
+
+
+def relay_resolve_missing_counts(slug, records, n_classes, previous=None):
+    """Carry forward a small number of blank-count classes; fail on a large share.
+
+    Downstream turns blank capacity/enrolled into 0, so unresolved blanks are
+    dropped rather than written. A large missing share still fails the location
+    so a Relay outage cannot overwrite the dashboard with a partial catalog.
+    """
+    missing = [rec for rec in records if relay_row_missing_counts(rec["row"])]
+    for rec in missing:
+        print(f"[FOSS-RELAY] {slug}: class missing counts: {relay_format_missing_class(rec['audit'])}")
+    if n_classes and (len(missing) / n_classes) > RELAY_MISSING_COUNT_FAIL_RATIO:
+        raise RelayError(
+            f"Relay did not return capacity/enrolled for {len(missing)}/{n_classes} classes at {slug} "
+            f"(>{int(RELAY_MISSING_COUNT_FAIL_RATIO * 100)}%); CSV not written so the dashboard keeps its last real pull"
+        )
+
+    kept = []
+    carried = skipped = 0
+    for rec in records:
+        if not relay_row_missing_counts(rec["row"]):
+            kept.append(rec)
+            continue
+        prev, how = relay_lookup_previous_counts(rec, previous)
+        if prev:
+            relay_apply_counts(rec["row"], prev.get("spotsLeft"), prev["capacity"], prev["enrolled"])
+            carried += 1
+            print(
+                f"[FOSS-RELAY] {slug}: WARNING carried forward last known counts for class "
+                f"{rec.get('id')} ({rec['audit'].get('name')!r}) by {how}: "
+                f"capacity={prev['capacity']} enrolled={prev['enrolled']} spotsLeft={prev.get('spotsLeft')}"
+            )
+            kept.append(rec)
+        else:
+            skipped += 1
+            print(
+                f"[FOSS-RELAY] {slug}: WARNING dropping class {rec.get('id')} "
+                f"({rec['audit'].get('name')!r}) -- Relay returned no counts and no previous "
+                f"capacity/enrolled was found; blanks are not written"
+            )
+    if missing:
+        print(
+            f"[FOSS-RELAY] {slug}: {len(missing)}/{n_classes} classes lacked counts; "
+            f"carried forward {carried}, dropped {skipped}"
+        )
+    return kept
+
+
 class RelaySession:
     """Lazily signs in to Relay once per run and caches family member ids."""
 
@@ -561,9 +798,12 @@ class RelaySession:
         return gs.get("items") or []
 
 
-def relay_extract_facility(relay, slug):
-    sessions = relay.fetch_location(RELAY_FACILITIES[slug])
-    weekly_rows, camp_rows = [], []
+def relay_sessions_to_result(sessions, slug, previous=None):
+    """Turn a Relay getSessions payload into dashboard CSVs.
+
+    previous is the load_relay_last_counts() structure; tests can pass a stub.
+    """
+    records = []
     preview_count = 0
     seen = set()
     n_classes = 0
@@ -601,19 +841,27 @@ def relay_extract_facility(relay, slug):
             left, cap, common = relay_row_common(cls)
             days = relay_days(cls)
             level = relay_class_level(sess, cls)
-            if relay_is_camp(sess):
+            camp = relay_is_camp(sess)
+            if camp:
                 start, end = sess.get("startAt"), sess.get("endAt")
-                camp_rows.append({
+                row = {
                     "Camp Name": sess.get("externalName") or sess.get("internalName") or "4 Week Camp",
                     "Date Range": f"{fmt_date(start)} \u2013 {fmt_date(end)}" if (start or end) else "",
                     "Days": "/".join(d[:3] for d in days),
                     "Class Level": level,
                     **common,
-                })
+                }
             else:
                 if len(days) > 1:
                     multi_day += 1
-                weekly_rows.append({"Day": days[0] if days else "", "Class Level": level, **common})
+                row = {"Day": days[0] if days else "", "Class Level": level, **common}
+            records.append({
+                "id": cid,
+                "name": cls.get("name"),
+                "camp": camp,
+                "row": row,
+                "audit": relay_class_audit(sess, cls),
+            })
     print(f"[FOSS-RELAY] {slug}: sessions -> " + ("; ".join(session_desc) or "none"))
     print(f"[FOSS-RELAY] {slug}: {n_classes} classes; fields returned: availableSpotCount {have_left}/{n_classes}, "
           f"capacity {have_cap}/{n_classes}, spotsTaken {have_taken}/{n_classes}; classTypes: {', '.join(sorted(type_names)) or 'none'}"
@@ -621,13 +869,10 @@ def relay_extract_facility(relay, slug):
           + (f"; excluded {excluded_family_swim} Family Swim classes (not lessons)" if excluded_family_swim else ""))
     if unmapped_levels:
         print(f"[FOSS-RELAY] {slug}: WARNING unmapped levels: {sorted(unmapped_levels)}")
-    # Downstream (update_dashboard.py / append_history.py) turns a blank capacity or
-    # enrolled into 0, which would record fabricated zeros. If Relay did not return
-    # capacity for some class, do not write a CSV for this location.
-    missing = [r for r in weekly_rows + camp_rows if r["Total Capacity"] == "" or r["Enrolled"] == ""]
-    if missing:
-        raise RelayError(f"Relay did not return capacity/enrolled for {len(missing)}/{n_classes} classes at {slug}; "
-                         "CSV not written so the dashboard keeps its last real pull")
+    records = relay_resolve_missing_counts(slug, records, n_classes, previous=previous)
+    weekly_rows = [rec["row"] for rec in records if not rec["camp"]]
+    camp_rows = [rec["row"] for rec in records if rec["camp"]]
+    preview_count = sum(1 for rec in records if str(rec["row"].get("Class Level") or "").startswith("Preview"))
     return {
         "weeklyCount": len(weekly_rows),
         "campCount": len(camp_rows),
@@ -636,7 +881,14 @@ def relay_extract_facility(relay, slug):
         "campCsv": rows_to_csv(camp_rows, CAMP_HEADER) if camp_rows else None,
         "sessionQuarter": "Relay",
         "sessionYear": "",
+        "records": records,
     }
+
+
+def relay_extract_facility(relay, slug, repo_dir=None):
+    sessions = relay.fetch_location(RELAY_FACILITIES[slug])
+    previous = load_relay_last_counts(slug, repo_dir=repo_dir)
+    return relay_sessions_to_result(sessions, slug, previous=previous)
 
 
 def main():
@@ -674,6 +926,7 @@ def main():
         try:
             if slug in RELAY_SLUGS:
                 res = relay_extract_facility(relay, slug)
+                save_relay_last_counts(slug, res.get("records") or [])
             else:
                 res = extract_facility(token, fid, season_id)
         except Exception as e:
