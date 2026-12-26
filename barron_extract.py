@@ -39,6 +39,45 @@ from playwright.sync_api import sync_playwright
 ERROR_SELECTORS = ".validation-summary-errors, .field-validation-error, .alert-danger, [class*='error']"
 
 
+def dismiss_login_message(page, timeout_ms=4000):
+    """Close Barron's Important Message overlay when it is shown.
+
+    Jackrabbit injects #modal-login-message on some org login pages (Barron
+    currently shows a 2027 Summer Accelerated Classes notice). The overlay
+    intercepts pointer events over SIGN IN. Bear Paddle and any org that later
+    removes the notice simply have no visible modal, so this is a no-op then.
+    """
+    modal = page.locator("#modal-login-message")
+    ok = page.locator("#btn-login-message-ok")
+    try:
+        modal.wait_for(state="visible", timeout=timeout_ms)
+    except PlaywrightTimeoutError:
+        return False
+    if ok.count() and ok.first.is_visible():
+        ok.first.click()
+    else:
+        page.keyboard.press("Escape")
+    try:
+        modal.wait_for(state="hidden", timeout=5000)
+    except PlaywrightTimeoutError:
+        page.evaluate(
+            """() => {
+                const modal = document.querySelector('#modal-login-message');
+                if (modal) {
+                    modal.classList.remove('in', 'show');
+                    modal.style.display = 'none';
+                    modal.setAttribute('aria-hidden', 'true');
+                }
+                document.querySelectorAll('.modal-backdrop').forEach((el) => el.remove());
+                document.body.classList.remove('modal-open');
+                document.body.style.removeProperty('padding-right');
+            }"""
+        )
+        modal.wait_for(state="hidden", timeout=2000)
+    print("dismissed #modal-login-message")
+    return True
+
+
 def fetch_classes(page, org_id):
     api_path = f"/jr4.0/ParentPortal/GetClassesForEnroll?OrgID={org_id}"
     result = page.evaluate(
@@ -74,8 +113,11 @@ def main():
         page = browser.new_page(viewport={"width": 1400, "height": 1000})
         page.goto(login_url, wait_until="domcontentloaded")
         page.wait_for_selector("#UserName", timeout=15000)
+        dismiss_login_message(page)
         page.fill("#UserName", email)
         page.fill("#Password", password)
+        # The notice can animate in after first paint; dismiss again if needed.
+        dismiss_login_message(page, timeout_ms=1500)
         page.click("button:has-text('SIGN IN')")
 
         try:
