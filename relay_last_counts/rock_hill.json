@@ -3732,9 +3732,9 @@
       "dateRange": null,
       "day": "Saturday",
       "days": null,
-      "enrolled": 1,
+      "enrolled": 2,
       "name": "Saturday M2",
-      "spotsLeft": 3,
+      "spotsLeft": 2,
       "time": "9:00 AM",
       "timeRange": "9:00 AM \u2013 9:30 AM"
     },
@@ -5796,7 +5796,35 @@
       "time": "8:00 AM",
       "timeRange": "8:00 AM \u2013 8:30 AM"
     },
+    "0195e70f-beb4-7000-8000-00000068119d": {
+      "camp": false,
+      "campName": null,
+      "capacity": 3,
+      "classLevel": "Preview Level None",
+      "dateRange": null,
+      "day": "Sunday",
+      "days": null,
+      "enrolled": 0,
+      "name": "Sunday PL",
+      "spotsLeft": 3,
+      "time": "8:00 AM",
+      "timeRange": "8:00 AM \u2013 8:30 AM"
+    },
     "0195e70f-dd5e-7000-8000-0000006811a4": {
+      "camp": false,
+      "campName": null,
+      "capacity": 3,
+      "classLevel": "Preview Level None",
+      "dateRange": null,
+      "day": "Sunday",
+      "days": null,
+      "enrolled": 0,
+      "name": "Sunday PL",
+      "spotsLeft": 3,
+      "time": "11:45 AM",
+      "timeRange": "11:45 AM \u2013 12:15 PM"
+    },
+    "0195e70f-e1bf-7000-8000-0000006811a5": {
       "camp": false,
       "campName": null,
       "capacity": 3,

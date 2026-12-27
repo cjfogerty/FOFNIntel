@@ -3144,9 +3144,9 @@
       "dateRange": null,
       "day": "Saturday",
       "days": null,
-      "enrolled": 1,
+      "enrolled": 0,
       "name": "Winter 2027 Once a Week - Group - Little 3",
-      "spotsLeft": 3,
+      "spotsLeft": 4,
       "time": "11:30 AM",
       "timeRange": "11:30 AM \u2013 12:00 PM"
     }
