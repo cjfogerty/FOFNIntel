@@ -2010,9 +2010,9 @@
       "dateRange": null,
       "day": "Saturday",
       "days": null,
-      "enrolled": 1,
+      "enrolled": 3,
       "name": "Saturday BB1",
-      "spotsLeft": 5,
+      "spotsLeft": 3,
       "time": "9:15 AM",
       "timeRange": "9:15 AM \u2013 9:45 AM"
     },
@@ -2122,9 +2122,9 @@
       "dateRange": null,
       "day": "Sunday",
       "days": null,
-      "enrolled": 2,
+      "enrolled": 3,
       "name": "Sunday BB1",
-      "spotsLeft": 4,
+      "spotsLeft": 3,
       "time": "11:00 AM",
       "timeRange": "11:00 AM \u2013 11:30 AM"
     },

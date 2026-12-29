@@ -3052,6 +3052,20 @@
       "time": "5:30 PM",
       "timeRange": "5:30 PM \u2013 6:00 PM"
     },
+    "0195e710-0d8e-7000-8000-0000006811af": {
+      "camp": false,
+      "campName": null,
+      "capacity": 3,
+      "classLevel": "Preview Level None",
+      "dateRange": null,
+      "day": "Tuesday",
+      "days": null,
+      "enrolled": 1,
+      "name": "Tuesday PL",
+      "spotsLeft": 2,
+      "time": "5:30 PM",
+      "timeRange": "5:30 PM \u2013 6:00 PM"
+    },
     "0198e797-5915-7000-8000-00000117808e": {
       "camp": false,
       "campName": null,
@@ -3119,6 +3133,20 @@
       "enrolled": 2,
       "name": "Tuesday PL",
       "spotsLeft": 1,
+      "time": "7:00 PM",
+      "timeRange": "7:00 PM \u2013 7:30 PM"
+    },
+    "0199c924-3746-7000-8000-0000014afd25": {
+      "camp": false,
+      "campName": null,
+      "capacity": 3,
+      "classLevel": "Preview Level None",
+      "dateRange": null,
+      "day": "Tuesday",
+      "days": null,
+      "enrolled": 0,
+      "name": "Tuesday PL",
+      "spotsLeft": 3,
       "time": "7:00 PM",
       "timeRange": "7:00 PM \u2013 7:30 PM"
     },
