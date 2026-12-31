@@ -988,9 +988,9 @@
       "dateRange": null,
       "day": "Monday",
       "days": null,
-      "enrolled": 2,
+      "enrolled": 3,
       "name": "Monday L1",
-      "spotsLeft": 1,
+      "spotsLeft": 0,
       "time": "5:15 PM",
       "timeRange": "5:15 PM \u2013 5:45 PM"
     },
@@ -1982,9 +1982,9 @@
       "dateRange": null,
       "day": "Monday",
       "days": null,
-      "enrolled": 5,
+      "enrolled": 4,
       "name": "Monday BB2",
-      "spotsLeft": 1,
+      "spotsLeft": 2,
       "time": "5:45 PM",
       "timeRange": "5:45 PM \u2013 6:15 PM"
     },
@@ -2990,13 +2990,27 @@
       "dateRange": null,
       "day": "Thursday",
       "days": null,
-      "enrolled": 2,
+      "enrolled": 3,
       "name": "Thursday M3",
-      "spotsLeft": 2,
+      "spotsLeft": 1,
       "time": "6:15 PM",
       "timeRange": "6:15 PM \u2013 6:45 PM"
     },
     "00dbad72-a9e3-7000-8000-000000d7c110": {
+      "camp": false,
+      "campName": null,
+      "capacity": 3,
+      "classLevel": "Preview Level None",
+      "dateRange": null,
+      "day": "Thursday",
+      "days": null,
+      "enrolled": 0,
+      "name": "Thursday PL",
+      "spotsLeft": 3,
+      "time": "4:30 PM",
+      "timeRange": "4:30 PM \u2013 5:00 PM"
+    },
+    "00dbad73-002e-7000-8000-000000d7c111": {
       "camp": false,
       "campName": null,
       "capacity": 3,
@@ -7517,6 +7531,20 @@
       "spotsLeft": 1,
       "time": "7:00 PM",
       "timeRange": "7:00 PM \u2013 7:30 PM"
+    },
+    "01a2cd2f-ffa2-708f-b846-c0eaf7ff83c8": {
+      "camp": false,
+      "campName": null,
+      "capacity": 3,
+      "classLevel": "10+1 (10+1)",
+      "dateRange": null,
+      "day": "Thursday",
+      "days": null,
+      "enrolled": 0,
+      "name": "Summer 2027 Once a Week - Group - 10+1",
+      "spotsLeft": 3,
+      "time": "6:15 PM",
+      "timeRange": "6:15 PM \u2013 6:45 PM"
     }
   },
   "slug": "st_charles"
