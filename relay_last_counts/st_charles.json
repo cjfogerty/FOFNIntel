@@ -1954,9 +1954,9 @@
       "dateRange": null,
       "day": "Monday",
       "days": null,
-      "enrolled": 3,
+      "enrolled": 4,
       "name": "Monday BB1",
-      "spotsLeft": 3,
+      "spotsLeft": 2,
       "time": "10:15 AM",
       "timeRange": "10:15 AM \u2013 10:45 AM"
     },
